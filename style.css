@@ -1,0 +1,409 @@
+/* =================================
+   기본 설정
+================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+
+body {
+    margin: 0;
+    padding: 0;
+
+    font-family:
+        "Noto Sans KR",
+        Arial,
+        sans-serif;
+
+    background-color: #f5f6fa;
+    color: #222;
+}
+
+
+
+/* =================================
+   Header
+================================= */
+
+header {
+
+    text-align: center;
+
+    padding: 40px 20px;
+
+    background-color: #222;
+    color: white;
+
+}
+
+
+header h1 {
+
+    margin-bottom: 10px;
+
+    font-size: 32px;
+
+}
+
+
+header p {
+
+    margin: 0;
+
+    color: #ddd;
+
+}
+
+
+
+
+
+/* =================================
+   Main Layout
+================================= */
+
+main {
+
+    width: 90%;
+    max-width: 1200px;
+
+    margin: 40px auto;
+
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    gap: 30px;
+
+}
+
+
+
+
+
+/* =================================
+   공통 Panel
+================================= */
+
+section {
+
+    background-color: white;
+
+    border-radius: 15px;
+
+    padding: 25px;
+
+    box-shadow:
+        0 4px 12px rgba(0,0,0,0.08);
+
+}
+
+
+section h2 {
+
+    margin-top: 0;
+
+    border-bottom: 2px solid #eee;
+
+    padding-bottom: 10px;
+
+}
+
+
+
+
+
+/* =================================
+   Editor Panel
+================================= */
+
+.control-group {
+
+    margin-bottom: 25px;
+
+}
+
+
+.control-group label {
+
+    display: block;
+
+    font-weight: bold;
+
+    margin-bottom: 8px;
+
+}
+
+
+
+input,
+textarea,
+button {
+
+    font-family: inherit;
+
+}
+
+
+
+input[type="file"] {
+
+    width: 100%;
+
+}
+
+
+
+textarea {
+
+    width: 100%;
+
+    height: 100px;
+
+    resize: none;
+
+    padding: 10px;
+
+    border-radius: 8px;
+
+    border: 1px solid #ccc;
+
+}
+
+
+
+input[type="range"] {
+
+    width: 80%;
+
+}
+
+
+
+
+
+/* =================================
+   Preview Canvas
+================================= */
+
+.preview-panel {
+
+    text-align: center;
+
+}
+
+
+#previewCanvas {
+
+    width: 100%;
+
+    max-width: 600px;
+
+    aspect-ratio: 1 / 1;
+
+    background-color: #ddd;
+
+    border-radius: 10px;
+
+    border: 2px solid #aaa;
+
+}
+
+
+
+
+
+/* =================================
+   화면비 버튼
+================================= */
+
+.ratio-control {
+
+    margin-top: 25px;
+
+}
+
+
+
+button {
+
+    padding: 10px 18px;
+
+    margin: 5px;
+
+    border: none;
+
+    border-radius: 8px;
+
+    background-color: #333;
+
+    color: white;
+
+    cursor: pointer;
+
+}
+
+
+
+button:hover {
+
+    background-color: #555;
+
+}
+
+
+
+
+
+/* =================================
+   다운로드 영역
+================================= */
+
+.download-control {
+
+    margin-top: 20px;
+
+}
+
+
+
+
+
+/* =================================
+   Template Panel
+================================= */
+
+.template-panel {
+
+    grid-column: 1 / -1;
+
+}
+
+
+
+#templateName {
+
+    width: 100%;
+
+    padding: 12px;
+
+    border-radius: 8px;
+
+    border: 1px solid #ccc;
+
+}
+
+
+
+.template-buttons {
+
+    margin-top: 15px;
+
+}
+
+
+
+#templateList {
+
+    margin-top: 20px;
+
+    padding: 0;
+
+    list-style: none;
+
+}
+
+
+
+#templateList li {
+
+    padding: 12px;
+
+    margin-bottom: 10px;
+
+    background-color: #f1f1f1;
+
+    border-radius: 8px;
+
+}
+
+
+
+
+
+/* =================================
+   JSON Panel
+================================= */
+
+.json-panel {
+
+    grid-column: 1 / -1;
+
+}
+
+
+
+#jsonMessage,
+#fileMessage {
+
+    color: #666;
+
+    font-size: 14px;
+
+}
+
+
+
+
+
+/* =================================
+   Footer
+================================= */
+
+footer {
+
+    text-align: center;
+
+    padding: 30px;
+
+    color: #777;
+
+}
+
+
+
+
+
+/* =================================
+   Mobile Responsive
+================================= */
+
+@media(max-width: 800px) {
+
+
+    main {
+
+        grid-template-columns: 1fr;
+
+        width: 95%;
+
+    }
+
+
+    header h1 {
+
+        font-size: 24px;
+
+    }
+
+
+    button {
+
+        width: 100%;
+
+        margin: 5px 0;
+
+    }
+
+}
