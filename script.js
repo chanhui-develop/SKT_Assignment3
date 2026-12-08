@@ -61,8 +61,14 @@ const editorState = {
     // 글자 색상
     fontColor: "#ffffff"
 
+
 };
 
+// =======================================
+// 드래그 상태
+// =======================================
+
+let isDragging = false;
 
 
 // =======================================
@@ -235,63 +241,63 @@ function drawImage() {
 
         (canvas.height - height) / 2;
 
-
+    drawBackgroundImage(
+        img,
+        x,
+        y,
+        width,
+        height
+    );
+    
+    drawText();
+    
+}
+// drawbackgorundimage 함수 생성
+// =============================
+// =============================
+function drawBackgroundImage(img, x, y, width, height) {
 
     ctx.drawImage(
-
         img,
-
         x,
-
         y,
-
         width,
-
         height
+    );
+
+}
+// drawText 함수 생성
+// ===============================
+// ===============================
+function drawText() {
+
+    if (!editorState.text) {
+
+        return;
+
+    }
+
+    ctx.font =
+        `${editorState.fontSize}px "Noto Sans KR", sans-serif`;
+
+    ctx.fillStyle =
+        editorState.fontColor;
+
+    ctx.textAlign = "center";
+
+    ctx.textBaseline = "middle";
+
+    ctx.fillText(
+
+        editorState.text,
+
+        editorState.textX,
+
+        editorState.textY
 
     );
 
-    // 아래에 추가.
-    // ===================================
-    // Canvas 위에 텍스트 출력
-    // ===================================
-
-    if (editorState.text) {
-
-        console.log(editorState.text);
-
-        ctx.font =
-            `${editorState.fontSize}px Arial`;
-
-
-        ctx.fillStyle =
-            editorState.fontColor;
-
-
-        ctx.textAlign =
-            "center";
-
-
-        ctx.textBaseline =
-            "middle";
-
-
-
-        ctx.fillText(
-
-            editorState.text,
-
-            editorState.textX,
-
-            editorState.textY
-
-        );
-
-    }
 }
-
-
-
 // =======================================
 // 문구 입력 변경
 // =======================================
@@ -350,3 +356,114 @@ fontColor.addEventListener("input", function() {
 
 
 });
+
+// 마우스 드래그 구현 함수
+// =======================================
+// 마우스 누르기
+// =======================================
+
+canvas.addEventListener("mousedown", function (event) {
+
+    const mouse = getCanvasMousePosition(event);
+
+    if (isTextClicked(mouse.x, mouse.y)) {
+
+        isDragging = true;
+
+    }
+
+});
+// =======================================
+// 마우스 이동
+// =======================================
+
+canvas.addEventListener("mousemove", function (event) {
+
+    if (!isDragging) {
+
+        return;
+
+    }
+
+    const mouse = getCanvasMousePosition(event);
+
+    editorState.textX = mouse.x;
+
+    editorState.textY = mouse.y;
+
+    drawImage();
+
+});
+// =======================================
+// 마우스 떼기
+// =======================================
+
+canvas.addEventListener("mouseup", function () {
+
+    isDragging = false;
+
+});
+// =======================================
+// Canvas 밖으로 나감
+// =======================================
+
+canvas.addEventListener("mouseleave", function () {
+
+    isDragging = false;
+
+});
+// 입력처리함수
+// =============================
+// =============================
+function isTextClicked(mouseX, mouseY) {
+
+    ctx.font =
+        `${editorState.fontSize}px "Noto Sans KR", sans-serif`;
+
+    const textWidth =
+        ctx.measureText(editorState.text).width;
+
+    const left =
+        editorState.textX - textWidth / 2;
+
+    const right =
+        editorState.textX + textWidth / 2;
+
+    const top =
+        editorState.textY - editorState.fontSize / 2;
+
+    const bottom =
+        editorState.textY + editorState.fontSize / 2;
+
+    return (
+
+        mouseX >= left &&
+        mouseX <= right &&
+        mouseY >= top &&
+        mouseY <= bottom
+
+    );
+
+}
+
+// 입력처리함수 2
+// =======================================
+// Canvas 좌표 계산
+// =======================================
+
+function getCanvasMousePosition(event) {
+
+    const rect = canvas.getBoundingClientRect();
+
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+
+    return {
+
+        x: (event.clientX - rect.left) * scaleX,
+
+        y: (event.clientY - rect.top) * scaleY
+
+    };
+
+}
