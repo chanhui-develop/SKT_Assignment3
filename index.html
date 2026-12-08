@@ -1,65 +1,266 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
     <meta charset="UTF-8">
+
+    <!-- 모바일 화면 대응 -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Security Monitoring Dashboard</title>
+
+    <title>이미지 & 텍스트 합성 도구</title>
 
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
-    <!-- Header -->
     <header>
-        <h1>AI Security Monitoring Dashboard</h1>
-        <p>SKT ALEPH Assignment 3</p>
+        <h1>이미지 & 텍스트 합성 도구</h1>
+        <p>
+            이미지를 업로드하고 원하는 문구를 추가하여
+            나만의 이미지를 제작합니다.
+        </p>
     </header>
 
-    <!-- Navigation -->
-    <nav>
-        <ul>
-            <li><a href="#dashboard">Dashboard</a></li>
-            <li><a href="#alerts">Alerts</a></li>
-            <li><a href="#logs">Logs</a></li>
-            <li><a href="#agents">Agents</a></li>
-            <li><a href="#settings">Settings</a></li>
-        </ul>
-    </nav>
 
-    <!-- Main -->
     <main>
 
-        <!-- Dashboard -->
-        <section id="dashboard">
-            <h2>Dashboard</h2>
+        <!-- =========================
+             이미지 / 텍스트 편집 영역
+             카드 1 관련
+        ========================== -->
+        <section class="editor-panel">
+
+            <h2>편집 도구</h2>
+
+
+            <!-- 이미지 업로드 -->
+            <div class="control-group">
+
+                <label for="imageUpload">
+                    이미지 선택
+                </label>
+
+                <input 
+                    type="file" 
+                    id="imageUpload"
+                    accept="image/png, image/jpeg"
+                >
+
+                <p id="fileMessage">
+                    PNG, JPEG 파일만 지원합니다.
+                </p>
+
+            </div>
+
+
+
+            <!-- 문구 입력 -->
+            <div class="control-group">
+
+                <label for="textInput">
+                    문구 입력
+                </label>
+
+                <textarea 
+                    id="textInput"
+                    placeholder="이미지 위에 표시할 문구를 입력하세요."
+                ></textarea>
+
+            </div>
+
+
+
+            <!-- 글자 크기 -->
+            <div class="control-group">
+
+                <label for="fontSize">
+                    글자 크기
+                </label>
+
+                <input 
+                    type="range"
+                    id="fontSize"
+                    min="10"
+                    max="100"
+                    value="40"
+                >
+
+                <span id="fontSizeValue">
+                    40px
+                </span>
+
+            </div>
+
+
+
+            <!-- 글자 색상 -->
+            <div class="control-group">
+
+                <label for="fontColor">
+                    글자 색상
+                </label>
+
+                <input 
+                    type="color"
+                    id="fontColor"
+                    value="#ffffff"
+                >
+
+            </div>
+
+
         </section>
 
-        <!-- Alerts -->
-        <section id="alerts">
-            <h2>Security Alerts</h2>
+
+
+
+        <!-- =========================
+             미리보기 영역
+             Canvas 사용 예정
+             카드 1,2 관련
+        ========================== -->
+        <section class="preview-panel">
+
+            <h2>미리보기</h2>
+
+
+            <!-- 최종 합성 이미지가 표시될 영역 -->
+            <canvas 
+                id="previewCanvas"
+                width="600"
+                height="600"
+            >
+            </canvas>
+
+
+            <!-- 화면비 선택 -->
+            <div class="ratio-control">
+
+                <h3>화면비 선택</h3>
+
+                <button>
+                    1:1
+                </button>
+
+                <button>
+                    4:5
+                </button>
+
+                <button>
+                    9:16
+                </button>
+
+            </div>
+
+
+
+            <!-- 다운로드 -->
+            <div class="download-control">
+
+                <button id="downloadPng">
+                    PNG 다운로드
+                </button>
+
+                <button id="downloadJpeg">
+                    JPEG 다운로드
+                </button>
+
+            </div>
+
+
         </section>
 
-        <!-- Logs -->
-        <section id="logs">
-            <h2>Log Analysis</h2>
+
+
+
+
+        <!-- =========================
+             템플릿 관리 영역
+             카드 4 관련
+        ========================== -->
+        <section class="template-panel">
+
+            <h2>템플릿 관리</h2>
+
+
+            <input 
+                type="text"
+                id="templateName"
+                placeholder="템플릿 이름"
+            >
+
+
+            <div class="template-buttons">
+
+                <button id="saveTemplate">
+                    저장
+                </button>
+
+                <button id="loadTemplate">
+                    불러오기
+                </button>
+
+                <button id="updateTemplate">
+                    수정
+                </button>
+
+                <button id="deleteTemplate">
+                    삭제
+                </button>
+
+            </div>
+
+
+            <!-- 저장된 템플릿 목록 -->
+            <ul id="templateList">
+
+            </ul>
+
+
         </section>
 
-        <!-- Agents -->
-        <section id="agents">
-            <h2>AI Agent Status</h2>
+
+
+
+
+        <!-- =========================
+             JSON 관리 영역
+             카드 5 관련
+        ========================== -->
+        <section class="json-panel">
+
+            <h2>JSON 가져오기</h2>
+
+
+            <input 
+                type="file"
+                id="jsonUpload"
+                accept=".json"
+            >
+
+
+            <p id="jsonMessage">
+                JSON 템플릿 파일을 가져옵니다.
+            </p>
+
+
         </section>
 
-        <!-- Settings -->
-        <section id="settings">
-            <h2>Settings</h2>
-        </section>
 
     </main>
 
-    <!-- Footer -->
+
+
+
     <footer>
-        <p>© 2026 SKT ALEPH Assignment 3 | AI Security Monitoring Dashboard</p>
+
+        <p>
+            Image & Text Composer
+        </p>
+
     </footer>
+
+
 
     <script src="script.js"></script>
 
