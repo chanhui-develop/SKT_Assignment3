@@ -269,6 +269,10 @@ function drawBackgroundImage(img, x, y, width, height) {
 // drawText 함수 생성
 // ===============================
 // ===============================
+// drawText 함수 생성
+// ===============================
+// ===============================
+
 function drawText() {
 
     if (!editorState.text) {
@@ -287,15 +291,113 @@ function drawText() {
 
     ctx.textBaseline = "middle";
 
-    ctx.fillText(
+    const maxWidth =
+        canvas.width * 0.8;
+
+    const lineHeight =
+        editorState.fontSize * 1.3;
+
+    drawWrappedText(
 
         editorState.text,
 
         editorState.textX,
 
-        editorState.textY
+        editorState.textY,
+
+        maxWidth,
+
+        lineHeight
 
     );
+
+}
+// =======================================
+// 여러 줄 텍스트 출력
+// =======================================
+
+// =======================================
+// 여러 줄 텍스트 출력
+// 한글/영문/이모지 자동 줄바꿈 지원
+// =======================================
+// =======================================
+// 여러 줄 텍스트 출력
+// 문단 가운데 정렬
+// =======================================
+
+function drawWrappedText(
+    text,
+    x,
+    y,
+    maxWidth,
+    lineHeight
+) {
+
+    const paragraphs = text.split("\n");
+
+    const lines = [];
+
+    // ==========================
+    // 줄 분리
+    // ==========================
+
+    for (const paragraph of paragraphs) {
+
+        let line = "";
+
+        for (const char of paragraph) {
+
+            const testLine = line + char;
+
+            if (
+                ctx.measureText(testLine).width > maxWidth &&
+                line !== ""
+            ) {
+
+                lines.push(line);
+
+                line = char;
+
+            }
+
+            else {
+
+                line = testLine;
+
+            }
+
+        }
+
+        lines.push(line);
+
+    }
+
+    // ==========================
+    // 문단 전체 높이 계산
+    // ==========================
+
+    const totalHeight =
+        (lines.length - 1) * lineHeight;
+
+    // 첫 줄 위치
+    let currentY =
+        y - totalHeight / 2;
+
+    // ==========================
+    // 출력
+    // ==========================
+
+    for (const line of lines) {
+
+        ctx.fillText(
+            line,
+            x,
+            currentY
+        );
+
+        currentY += lineHeight;
+
+    }
 
 }
 // =======================================
