@@ -59,9 +59,9 @@ const editorState = {
 
 
     // 글자 색상
-    fontColor: "#ffffff"
+    fontColor: "#ffffff",
 
-
+    textSelected: false
 };
 
 // =======================================
@@ -250,6 +250,8 @@ function drawImage() {
     );
     
     drawText();
+
+    drawSelectionBox();
     
 }
 // drawbackgorundimage 함수 생성
@@ -336,6 +338,55 @@ function drawWrappedText(
     const paragraphs = text.split("\n");
 
     const lines = [];
+// =======================================
+// 텍스트 선택 박스
+// =======================================
+
+function drawSelectionBox() {
+
+    if (!editorState.textSelected) {
+
+        return;
+
+    }
+
+    if (!editorState.text) {
+
+        return;
+
+    }
+
+    ctx.font =
+        `${editorState.fontSize}px "Noto Sans KR", sans-serif`;
+
+    const textWidth =
+        ctx.measureText(editorState.text).width;
+
+    const padding = 10;
+
+    const boxWidth =
+        textWidth + padding * 2;
+
+    const boxHeight =
+        editorState.fontSize + padding * 2;
+
+    ctx.strokeStyle = "#3b82f6";
+
+    ctx.lineWidth = 2;
+
+    ctx.strokeRect(
+
+        editorState.textX - boxWidth / 2,
+
+        editorState.textY - boxHeight / 2,
+
+        boxWidth,
+
+        boxHeight
+
+    );
+
+}
 
     // ==========================
     // 줄 분리
@@ -470,9 +521,17 @@ canvas.addEventListener("mousedown", function (event) {
 
     if (isTextClicked(mouse.x, mouse.y)) {
 
+        editorState.textSelected = true;
+
         isDragging = true;
 
+    } else {
+
+        editorState.textSelected = false;
+
     }
+
+    drawImage();
 
 });
 // =======================================
