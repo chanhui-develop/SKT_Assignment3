@@ -21,6 +21,18 @@ const imageUpload = document.getElementById("imageUpload");
 
 const fileMessage = document.getElementById("fileMessage");
 
+// =======================================
+// 텍스트 편집 요소
+// =======================================
+
+const textInput = document.getElementById("textInput");
+
+const fontSize = document.getElementById("fontSize");
+
+const fontSizeValue = document.getElementById("fontSizeValue");
+
+const fontColor = document.getElementById("fontColor");
+
 
 // =======================================
 // 현재 작업 데이터
@@ -31,7 +43,23 @@ const editorState = {
 
     image: null,
 
-    fileName: ""
+    fileName: "",
+
+    // 표시할 문구
+    text: "",
+
+    // 글자 위치
+    textX: 300,
+
+    textY: 300,
+
+
+    // 글자 크기
+    fontSize: 40,
+
+
+    // 글자 색상
+    fontColor: "#ffffff"
 
 };
 
@@ -223,5 +251,102 @@ function drawImage() {
 
     );
 
+    // 아래에 추가.
+    // ===================================
+    // Canvas 위에 텍스트 출력
+    // ===================================
 
+    if (editorState.text) {
+
+        console.log(editorState.text);
+
+        ctx.font =
+            `${editorState.fontSize}px Arial`;
+
+
+        ctx.fillStyle =
+            editorState.fontColor;
+
+
+        ctx.textAlign =
+            "center";
+
+
+        ctx.textBaseline =
+            "middle";
+
+
+
+        ctx.fillText(
+
+            editorState.text,
+
+            editorState.textX,
+
+            editorState.textY
+
+        );
+
+    }
 }
+
+
+
+// =======================================
+// 문구 입력 변경
+// =======================================
+
+textInput.addEventListener("input", function() {
+
+
+
+
+    editorState.text = textInput.value;
+    
+    drawImage();
+
+    console.log("drawImage 실행");
+
+});
+
+
+
+
+// =======================================
+// 글자 크기 변경
+// =======================================
+
+fontSize.addEventListener("input", function() {
+
+
+    editorState.fontSize =
+        Number(fontSize.value);
+
+
+    fontSizeValue.textContent =
+        `${fontSize.value}px`;
+
+
+    drawImage();
+
+
+});
+
+
+
+
+// =======================================
+// 글자 색상 변경
+// =======================================
+
+fontColor.addEventListener("input", function() {
+
+
+    editorState.fontColor =
+        fontColor.value;
+
+
+    drawImage();
+
+
+});
