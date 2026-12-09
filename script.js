@@ -33,6 +33,18 @@ const fontSizeValue = document.getElementById("fontSizeValue");
 
 const fontColor = document.getElementById("fontColor");
 
+// =======================================
+// 화면비 버튼
+// =======================================
+
+const ratio1to1 =
+    document.getElementById("ratio1to1");
+
+const ratio4to5 =
+    document.getElementById("ratio4to5");
+
+const ratio9to16 =
+    document.getElementById("ratio9to16");
 
 // =======================================
 // 현재 작업 데이터
@@ -61,7 +73,9 @@ const editorState = {
     // 글자 색상
     fontColor: "#ffffff",
 
-    textSelected: false
+    textSelected: false,
+
+    ratio: "1:1"
 };
 
 // =======================================
@@ -512,6 +526,28 @@ fontColor.addEventListener("input", function() {
 
 });
 
+// =======================================
+// 화면비 변경
+// =======================================
+
+ratio1to1.addEventListener("click", function () {
+
+    setCanvasRatio("1:1");
+
+});
+
+ratio4to5.addEventListener("click", function () {
+
+    setCanvasRatio("4:5");
+
+});
+
+ratio9to16.addEventListener("click", function () {
+
+    setCanvasRatio("9:16");
+
+});
+
 // 마우스 드래그 구현 함수
 // =======================================
 // 마우스 누르기
@@ -534,7 +570,10 @@ canvas.addEventListener("mousedown", function (event) {
     }
 
     drawImage();
-
+    
+    console.log(mouse.x, mouse.y);
+    console.log(editorState.textX, editorState.textY);
+    
 });
 // =======================================
 // 마우스 이동
@@ -630,3 +669,43 @@ function getCanvasMousePosition(event) {
     };
 
 }
+
+// =======================================
+// Canvas 화면비 변경
+// =======================================
+
+function setCanvasRatio(ratio) {
+
+    editorState.ratio = ratio;
+
+    switch (ratio) {
+
+        case "1:1":
+
+            canvas.style.aspectRatio = "1 / 1";
+
+            break;
+
+        case "4:5":
+
+            canvas.style.aspectRatio = "4 / 5";
+
+            break;
+
+        case "9:16":
+
+            canvas.style.aspectRatio = "9 / 16";
+
+            break;
+
+    }
+
+    requestAnimationFrame(() => {
+
+        drawImage();
+
+    });
+
+}
+
+setCanvasRatio("1:1");
