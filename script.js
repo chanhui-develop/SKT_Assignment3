@@ -306,23 +306,31 @@ function drawText() {
 
     }
 
+
     ctx.font =
         `${editorState.fontSize}px "Noto Sans KR", sans-serif`;
 
+
     ctx.fillStyle =
         editorState.fontColor;
+
 
     ctx.textAlign = "center";
 
     ctx.textBaseline = "middle";
 
+
     const maxWidth =
         canvas.width * 0.8;
+
 
     const lineHeight =
         editorState.fontSize * 1.3;
 
+
     drawWrappedText(
+
+        ctx,
 
         editorState.text,
 
@@ -351,6 +359,7 @@ function drawText() {
 // =======================================
 
 function drawWrappedText(
+    context,
     text,
     x,
     y,
@@ -362,20 +371,20 @@ function drawWrappedText(
 
     const lines = [];
 
-    // ==========================
-    // 줄 분리
-    // ==========================
 
     for (const paragraph of paragraphs) {
 
         let line = "";
 
+
         for (const char of paragraph) {
+
 
             const testLine = line + char;
 
+
             if (
-                ctx.measureText(testLine).width > maxWidth &&
+                context.measureText(testLine).width > maxWidth &&
                 line !== ""
             ) {
 
@@ -393,32 +402,36 @@ function drawWrappedText(
 
         }
 
+
         lines.push(line);
 
     }
 
-    // ==========================
-    // 문단 전체 높이 계산
-    // ==========================
+
 
     const totalHeight =
         (lines.length - 1) * lineHeight;
 
-    // 첫 줄 위치
+
+
     let currentY =
         y - totalHeight / 2;
 
-    // ==========================
-    // 출력
-    // ==========================
+
 
     for (const line of lines) {
 
-        ctx.fillText(
+
+        context.fillText(
+
             line,
+
             x,
+
             currentY
+
         );
+
 
         currentY += lineHeight;
 
@@ -742,65 +755,191 @@ setCanvasRatio("1:1");
 // Canvas 이미지 다운로드
 // =======================================
 
+// =======================================
+// 이미지 다운로드
+// =======================================
+
 function downloadImage(type) {
 
 
-    // 선택 박스 제거
-    const previousSelected =
-        editorState.textSelected;
+    // 비율별 출력 크기
+
+    let outputWidth = 800;
+    let outputHeight = 800;
 
 
-    editorState.textSelected = false;
+    if (editorState.ratio === "4:5") {
 
-
-    // 선택 박스 없는 상태로 다시 렌더링
-
-    drawImage();
-
-
-
-    canvas.toBlob(function(blob) {
-
-
-    const url =
-        URL.createObjectURL(blob);
-
-
-    const a =
-        document.createElement("a");
-
-
-    a.href = url;
-
-
-    if (type === "png") {
-
-        a.download =
-            "image-text-result.png";
-
-    } else {
-
-        a.download =
-            "image-text-result.jpeg";
+        outputWidth = 800;
+        outputHeight = 1000;
 
     }
 
 
-    a.click();
+    if (editorState.ratio === "9:16") {
+
+        outputWidth = 900;
+        outputHeight = 1600;
+
+    }
 
 
-    URL.revokeObjectURL(url);
+
+    // 다운로드용 임시 Canvas
+
+    const exportCanvas =
+        document.createElement("canvas");
 
 
-}, type === "png" ? "image/png" : "image/jpeg");
+    const exportCtx =
+        exportCanvas.getContext("2d");
 
 
-    // 기존 선택 상태 복구
-
-    editorState.textSelected =
-        previousSelected;
+    exportCanvas.width =
+        outputWidth;
 
 
-    drawImage();
+    exportCanvas.height =
+        outputHeight;
+
+
+
+    // ===============================
+    // 이미지 그리기
+    // ===============================
+
+    const img = editorState.image;
+
+
+    if (!img) {
+
+        return;
+
+    }
+
+
+
+    const scale = Math.min(
+
+        outputWidth / img.width,
+
+        outputHeight / img.height
+
+    );
+
+
+
+    const width =
+        img.width * scale;
+
+
+    const height =
+        img.height * scale;
+
+
+
+    const x =
+        (outputWidth - width) / 2;
+
+
+    const y =
+        (outputHeight - height) / 2;
+
+
+
+    exportCtx.drawImage(
+
+        img,
+
+        x,
+
+        y,
+
+        width,
+
+        height
+
+    );
+
+
+    const exportX =
+        editorState.textX *
+        (outputWidth / canvas.width);
+
+
+    const exportY =
+        editorState.textY *
+        (outputHeight / canvas.height);
+    // ===============================
+    // 텍스트 그리기
+    // ===============================
+
+    exportCtx.font =
+        `${editorState.fontSize}px "Noto Sans KR", sans-serif`;
+
+
+    exportCtx.fillStyle =
+        editorState.fontColor;
+
+
+    exportCtx.textAlign =
+        "center";
+
+
+    exportCtx.textBaseline =
+        "middle";
+
+
+
+    drawWrappedText(
+        exportCtx,
+        editorState.text,
+        exportX,
+        exportY,
+        outputWidth * 0.8,
+        editorState.fontSize + 10
+    );
+
+
+
+    // ===============================
+    // 저장
+    // ===============================
+
+    exportCanvas.toBlob(function(blob) {
+
+
+        const url =
+            URL.createObjectURL(blob);
+
+
+        const a =
+            document.createElement("a");
+
+
+        a.href = url;
+
+
+        a.download =
+            type === "png"
+            ? "image-result.png"
+            : "image-result.jpeg";
+
+
+
+        a.click();
+
+
+        URL.revokeObjectURL(url);
+
+
+    },
+
+    type === "png"
+    ? "image/png"
+    : "image/jpeg"
+
+    );
+
 
 }
