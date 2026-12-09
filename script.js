@@ -34,6 +34,15 @@ const fontSizeValue = document.getElementById("fontSizeValue");
 const fontColor = document.getElementById("fontColor");
 
 // =======================================
+// 다운로드 버튼
+// =======================================
+
+const downloadPng =
+    document.getElementById("downloadPng");
+
+const downloadJpeg =
+    document.getElementById("downloadJpeg");
+// =======================================
 // 화면비 버튼
 // =======================================
 
@@ -527,6 +536,25 @@ fontColor.addEventListener("input", function() {
 });
 
 // =======================================
+// 이미지 다운로드
+// =======================================
+// PNG 다운로드
+
+downloadPng.addEventListener("click", function () {
+
+    downloadImage("png");
+
+});
+
+
+// JPEG 다운로드
+
+downloadJpeg.addEventListener("click", function () {
+
+    downloadImage("jpeg");
+
+});
+// =======================================
 // 화면비 변경
 // =======================================
 
@@ -573,7 +601,7 @@ canvas.addEventListener("mousedown", function (event) {
     
     console.log(mouse.x, mouse.y);
     console.log(editorState.textX, editorState.textY);
-    
+
 });
 // =======================================
 // 마우스 이동
@@ -709,3 +737,70 @@ function setCanvasRatio(ratio) {
 }
 
 setCanvasRatio("1:1");
+
+// =======================================
+// Canvas 이미지 다운로드
+// =======================================
+
+function downloadImage(type) {
+
+
+    // 선택 박스 제거
+    const previousSelected =
+        editorState.textSelected;
+
+
+    editorState.textSelected = false;
+
+
+    // 선택 박스 없는 상태로 다시 렌더링
+
+    drawImage();
+
+
+
+    canvas.toBlob(function(blob) {
+
+
+    const url =
+        URL.createObjectURL(blob);
+
+
+    const a =
+        document.createElement("a");
+
+
+    a.href = url;
+
+
+    if (type === "png") {
+
+        a.download =
+            "image-text-result.png";
+
+    } else {
+
+        a.download =
+            "image-text-result.jpeg";
+
+    }
+
+
+    a.click();
+
+
+    URL.revokeObjectURL(url);
+
+
+}, type === "png" ? "image/png" : "image/jpeg");
+
+
+    // 기존 선택 상태 복구
+
+    editorState.textSelected =
+        previousSelected;
+
+
+    drawImage();
+
+}
