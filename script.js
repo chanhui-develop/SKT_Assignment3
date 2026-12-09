@@ -291,6 +291,63 @@ function drawBackgroundImage(img, x, y, width, height) {
     );
 
 }
+// =======================================
+// Canvas에 이미지 출력
+// =======================================
+
+function drawBackgroundImageToContext(
+
+    context,
+
+    canvasWidth,
+
+    canvasHeight
+
+) {
+
+    const img = editorState.image;
+
+    if (!img) {
+
+        return;
+
+    }
+
+    const scale = Math.min(
+
+        canvasWidth / img.width,
+
+        canvasHeight / img.height
+
+    );
+
+    const width = img.width * scale;
+
+    const height = img.height * scale;
+
+    const x =
+
+        (canvasWidth - width) / 2;
+
+    const y =
+
+        (canvasHeight - height) / 2;
+
+    context.drawImage(
+
+        img,
+
+        x,
+
+        y,
+
+        width,
+
+        height
+
+    );
+
+}
 // drawText 함수 생성
 // ===============================
 // ===============================
@@ -337,6 +394,63 @@ function drawText() {
         editorState.textX,
 
         editorState.textY,
+
+        maxWidth,
+
+        lineHeight
+
+    );
+
+}
+// =======================================
+// Canvas에 텍스트 출력
+// (미리보기 / 다운로드 공용)
+// =======================================
+
+function drawTextToContext(
+
+    context,
+
+    canvasWidth,
+
+    canvasHeight
+
+) {
+
+    if (!editorState.text) {
+
+        return;
+
+    }
+
+    const fontScale =
+        canvasWidth / canvas.width;
+
+    context.font =
+        `${editorState.fontSize * fontScale}px "Noto Sans KR", sans-serif`;
+
+    context.fillStyle =
+        editorState.fontColor;
+
+    context.textAlign = "center";
+
+    context.textBaseline = "middle";
+
+    const maxWidth =
+        canvasWidth * 0.8;
+
+    const lineHeight =
+        editorState.fontSize * fontScale * 1.3;
+
+    drawWrappedText(
+
+        context,
+
+        editorState.text,
+
+        editorState.textX * fontScale,
+
+        editorState.textY * fontScale,
 
         maxWidth,
 
@@ -816,80 +930,34 @@ function downloadImage(type) {
         return;
 
     }
+    
+    drawBackgroundImageToContext(
 
+        exportCtx,
 
+        outputWidth,
 
-    const scale = Math.min(
-
-        outputWidth / img.width,
-
-        outputHeight / img.height
-
-    );
-
-
-
-    const width =
-        img.width * scale;
-
-
-    const height =
-        img.height * scale;
-
-
-
-    const x =
-        (outputWidth - width) / 2;
-
-
-    const y =
-        (outputHeight - height) / 2;
-
-
-
-    exportCtx.drawImage(
-
-        img,
-
-        x,
-
-        y,
-
-        width,
-
-        height
+        outputHeight
 
     );
-
 
     const exportX =
         editorState.textX *
         (outputWidth / canvas.width);
 
-
     const exportY =
         editorState.textY *
         (outputHeight / canvas.height);
-    // ===============================
-    // 텍스트 그리기
-    // ===============================
 
     exportCtx.font =
         `${editorState.fontSize}px "Noto Sans KR", sans-serif`;
 
-
     exportCtx.fillStyle =
         editorState.fontColor;
 
+    exportCtx.textAlign = "center";
 
-    exportCtx.textAlign =
-        "center";
-
-
-    exportCtx.textBaseline =
-        "middle";
-
-
+    exportCtx.textBaseline = "middle";
 
     drawWrappedText(
         exportCtx,
@@ -897,7 +965,7 @@ function downloadImage(type) {
         exportX,
         exportY,
         outputWidth * 0.8,
-        editorState.fontSize + 10
+        editorState.fontSize * 1.3
     );
 
 
