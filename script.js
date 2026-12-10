@@ -1,148 +1,299 @@
 // =======================================
 // 이미지 & 텍스트 합성 도구
-// JavaScript
-// Step 1 : 이미지 업로드 및 Canvas 표시
+// Refactoring Version
+// Script 1/3
 // =======================================
 
 
-// =======================================
-// Canvas 기본 설정
-// =======================================
-
-const canvas = document.getElementById("previewCanvas");
-const ctx = canvas.getContext("2d");
-
 
 // =======================================
-// HTML 요소 가져오기
+// DOM Elements
 // =======================================
 
-const imageUpload = document.getElementById("imageUpload");
+const canvas =
+    document.getElementById("previewCanvas");
 
-const fileMessage = document.getElementById("fileMessage");
+const ctx =
+    canvas.getContext("2d");
 
-// =======================================
-// 텍스트 편집 요소
-// =======================================
 
-const textInput = document.getElementById("textInput");
 
-const fontSize = document.getElementById("fontSize");
+const imageUpload =
+    document.getElementById("imageUpload");
 
-const fontSizeValue = document.getElementById("fontSizeValue");
 
-const fontColor = document.getElementById("fontColor");
+const fileMessage =
+    document.getElementById("fileMessage");
 
-// =======================================
-// 다운로드 버튼
-// =======================================
+
+
+const textInput =
+    document.getElementById("textInput");
+
+
+const textCounter =
+    document.getElementById("textCounter");
+
+
+const fontSizeInput =
+    document.getElementById("fontSize");
+
+
+const fontSizeValue =
+    document.getElementById("fontSizeValue");
+
+
+const fontColorInput =
+    document.getElementById("fontColor");
+
+
 
 const downloadPng =
     document.getElementById("downloadPng");
 
+
 const downloadJpeg =
     document.getElementById("downloadJpeg");
-// =======================================
-// 화면비 버튼
-// =======================================
 
-const ratio1to1 =
-    document.getElementById("ratio1to1");
 
-const ratio4to5 =
-    document.getElementById("ratio4to5");
 
-const ratio9to16 =
-    document.getElementById("ratio9to16");
+const ratioButtons = {
 
-// =======================================
-// 템플릿 관련 요소
-// =======================================
+    "1:1":
+        document.getElementById("ratio1to1"),
 
-const templateName =
+    "4:5":
+        document.getElementById("ratio4to5"),
+
+    "9:16":
+        document.getElementById("ratio9to16")
+
+};
+
+
+
+
+
+// Template
+
+const templateNameInput =
     document.getElementById("templateName");
+
 
 const saveTemplateButton =
     document.getElementById("saveTemplate");
 
+
 const loadTemplateButton =
     document.getElementById("loadTemplate");
+
 
 const updateTemplateButton =
     document.getElementById("updateTemplate");
 
+
 const deleteTemplateButton =
     document.getElementById("deleteTemplate");
+
 
 const templateList =
     document.getElementById("templateList");
 
+
+
+
+// JSON
+
+const exportJsonButton =
+    document.getElementById("exportJson");
+
+
+const jsonUpload =
+    document.getElementById("jsonUpload");
+
+
+const jsonMessage =
+    document.getElementById("jsonMessage");
+
+
+
+
+
+
 // =======================================
-// 현재 작업 데이터
-// 이후 텍스트, 템플릿 기능에서 확장 예정
+// Editor State
 // =======================================
 
 const editorState = {
 
+
+    version: 1,
+
+
     image: null,
+
 
     fileName: "",
 
-    // 표시할 문구
+
+
     text: "",
 
-    // 글자 위치
+
+
     textX: 0.5,
+
+
     textY: 0.5,
 
-    // 글자 크기
+
+
     fontSize: 40,
 
 
-    // 글자 색상
     fontColor: "#ffffff",
 
-    textSelected: false,
 
-    ratio: "1:1"
+
+    ratio: "1:1",
+
+
+
+    textSelected: false
+
+
 };
 
+
+
+
+
+
 // =======================================
-// 템플릿 데이터
+// Template State
 // =======================================
+
 
 let templates = [];
 
+
 let selectedTemplateId = null;
 
+
+
+
+
 // =======================================
-// 드래그 상태
+// Drag State
 // =======================================
+
 
 let isDragging = false;
 
 
+
+
+
+
+
 // =======================================
-// 이미지 업로드 이벤트
+// Validation
 // =======================================
 
-imageUpload.addEventListener("change", function(event) {
+
+const LIMIT = {
 
 
-    const file = event.target.files[0];
+    maxTextLength: 500,
 
 
-    // 파일이 선택되지 않은 경우
-    if (!file) {
-        return;
+    maxFileSize:
+        10 * 1024 * 1024,
+
+
+    minFontSize: 10,
+
+
+    maxFontSize: 120
+
+
+};
+
+
+
+
+
+
+
+function showMessage(element, message, type){
+
+
+    element.textContent = message;
+
+
+    element.classList.remove(
+        "message-success",
+        "message-error"
+    );
+
+
+
+    if(type === "success"){
+
+        element.classList.add(
+            "message-success"
+        );
+
     }
 
 
 
-    // ===================================
-    // 지원 형식 검사
-    // PNG / JPEG만 허용
-    // ===================================
+    if(type === "error"){
+
+        element.classList.add(
+            "message-error"
+        );
+
+    }
+
+
+}
+
+
+
+
+
+
+
+// =======================================
+// Image Upload
+// =======================================
+
+
+imageUpload.addEventListener(
+    "change",
+    handleImageUpload
+);
+
+
+
+
+function handleImageUpload(event){
+
+
+    const file =
+        event.target.files[0];
+
+
+
+    if(!file){
+
+        return;
+
+    }
+
+
+
 
     const allowedTypes = [
 
@@ -154,19 +305,18 @@ imageUpload.addEventListener("change", function(event) {
 
 
 
-    if (!allowedTypes.includes(file.type)) {
 
 
-        fileMessage.textContent =
-            "지원하지 않는 파일 형식입니다. PNG 또는 JPEG 파일만 가능합니다.";
+    if(
+        !allowedTypes.includes(file.type)
+    ){
 
+        showMessage(
+            fileMessage,
+            "PNG 또는 JPEG 파일만 가능합니다.",
+            "error"
+        );
 
-        fileMessage.style.color = "red";
-
-
-        // 중요:
-        // 기존 이미지 데이터 유지
-        // 잘못된 파일을 선택해도 초기화하지 않음
 
         imageUpload.value = "";
 
@@ -176,75 +326,223 @@ imageUpload.addEventListener("change", function(event) {
 
 
 
-    // ===================================
-    // 정상 이미지 처리
-    // ===================================
-
-    const reader = new FileReader();
 
 
 
-    reader.onload = function(e) {
+    if(
+        file.size > LIMIT.maxFileSize
+    ){
 
 
-        const img = new Image();
+        showMessage(
+            fileMessage,
+            "10MB 이하 이미지만 사용할 수 있습니다.",
+            "error"
+        );
 
 
+        imageUpload.value = "";
 
-        img.onload = function() {
+        return;
 
-
-            // 기존 데이터 업데이트
-
-            editorState.image = img;
-
-            editorState.fileName = file.name;
-
-
-
-            // Canvas 출력
-
-            drawImage();
+    }
 
 
 
-            fileMessage.textContent =
-                "이미지를 성공적으로 불러왔습니다.";
 
 
-            fileMessage.style.color = "green";
+
+    const reader =
+        new FileReader();
+
+
+
+
+    reader.onload = function(e){
+
+
+        const img =
+            new Image();
+
+
+
+
+        img.onload = function(){
+
+
+            editorState.image =
+                img;
+
+
+            editorState.fileName =
+                file.name;
+
+
+
+            render();
+
+
+            showMessage(
+                fileMessage,
+                "이미지를 불러왔습니다.",
+                "success"
+            );
 
 
         };
 
 
 
-        img.src = e.target.result;
+        img.src =
+            e.target.result;
+
 
     };
+
 
 
 
     reader.readAsDataURL(file);
 
 
-});
+}
+
 
 
 
 
 
 // =======================================
-// Canvas 이미지 그리기 함수
+// Text Input
 // =======================================
 
-function drawImage() {
 
-    if (!editorState.image) {
+textInput.addEventListener(
+    "input",
+    updateText
+);
 
-        return;
+
+
+
+function updateText(){
+
+
+    const value =
+        textInput.value;
+
+
+
+    if(
+        value.length >
+        LIMIT.maxTextLength
+    ){
+
+        textInput.value =
+            value.substring(
+                0,
+                LIMIT.maxTextLength
+            );
 
     }
+
+
+
+
+    editorState.text =
+        textInput.value;
+
+
+
+    textCounter.textContent =
+        `${editorState.text.length} / ${LIMIT.maxTextLength}`;
+
+
+
+    render();
+
+
+}
+
+
+
+
+
+
+// =======================================
+// Font Control
+// =======================================
+
+
+fontSizeInput.addEventListener(
+    "input",
+    function(){
+
+
+        let size =
+            Number(fontSizeInput.value);
+
+
+
+        size =
+            Math.min(
+                Math.max(
+                    size,
+                    LIMIT.minFontSize
+                ),
+                LIMIT.maxFontSize
+            );
+
+
+
+        editorState.fontSize =
+            size;
+
+
+
+        fontSizeValue.textContent =
+            `${size}px`;
+
+
+
+        render();
+
+
+    }
+);
+
+
+
+
+
+
+fontColorInput.addEventListener(
+    "input",
+    function(){
+
+
+        editorState.fontColor =
+            fontColorInput.value;
+
+
+
+        render();
+
+
+    }
+);
+
+
+
+
+
+// =======================================
+// Canvas Render Entry
+// =======================================
+
+
+function render(){
+
 
     renderCanvas(
 
@@ -258,16 +556,26 @@ function drawImage() {
 
     );
 
+
 }
-// 렌더링 함수 추가
-// ==============================
-// ==============================
+
+
+
+
+
+
+// =======================================
+// Canvas Rendering
+// =======================================
+
+
 function renderCanvas(
     context,
     width,
     height,
     showSelection = false
-) {
+){
+
 
     context.clearRect(
         0,
@@ -276,72 +584,79 @@ function renderCanvas(
         height
     );
 
-    drawBackgroundImageToContext(
+
+
+    drawBackgroundImage(
         context,
         width,
         height
     );
 
-    drawTextToContext(
+
+
+    drawText(
         context,
         width,
         height
     );
 
-    if (showSelection) {
 
-        drawSelectionBoxToContext(
+
+    if(showSelection){
+
+
+        drawSelectionBox(
             context,
             width,
             height
         );
 
+
     }
 
-}
-// drawbackgorundimage 함수 생성
-// =============================
-// =============================
-function drawBackgroundImage(img, x, y, width, height) {
-
-    ctx.drawImage(
-        img,
-        x,
-        y,
-        width,
-        height
-    );
 
 }
 // =======================================
-// Canvas에 이미지 출력
+// script.js 2/3
+// Rendering + Drag + Ratio + Download
 // =======================================
 
-function drawBackgroundImageToContext(
 
+
+// =======================================
+// Image Rendering
+// =======================================
+
+
+function drawBackgroundImage(
     context,
+    width,
+    height
+){
 
-    canvasWidth,
 
-    canvasHeight
+    const img =
+        editorState.image;
 
-) {
 
-    const img = editorState.image;
 
-    if (!img) {
+    if(!img){
 
         return;
 
     }
 
-    const rect = getImageRect(
 
-        canvasWidth,
 
-        canvasHeight
 
-    );
+    const rect =
+        getImageRect(
+            width,
+            height
+        );
+
+
+
 
     context.drawImage(
 
@@ -357,157 +672,170 @@ function drawBackgroundImageToContext(
 
     );
 
+
 }
-// drawImageRect 함수 생성
-// ===============================
-// ===============================
-function getImageRect(canvasWidth, canvasHeight) {
 
-    const img = editorState.image;
 
-    if (!img) {
+
+
+
+
+function getImageRect(
+    canvasWidth,
+    canvasHeight
+){
+
+
+    const img =
+        editorState.image;
+
+
+
+    if(!img){
 
         return null;
 
     }
 
-    const scale = Math.max(
 
-        canvasWidth / img.width,
 
-        canvasHeight / img.height
 
-    );
+    const scale =
+        Math.max(
 
-    const width = img.width * scale;
+            canvasWidth / img.width,
 
-    const height = img.height * scale;
+            canvasHeight / img.height
+
+        );
+
+
+
+
+    const width =
+        img.width * scale;
+
+
+
+    const height =
+        img.height * scale;
+
+
+
 
     return {
 
-        x: (canvasWidth - width) / 2,
 
-        y: (canvasHeight - height) / 2,
+        x:
+            (canvasWidth - width) / 2,
+
+
+        y:
+            (canvasHeight - height) / 2,
+
 
         width,
 
+
         height
+
 
     };
 
-}
-// drawText 함수 생성
-// ===============================
-// ===============================
-// drawText 함수 생성
-// ===============================
-// ===============================
-
-function drawText() {
-
-    if (!editorState.text) {
-
-        return;
-
-    }
-
-
-    ctx.font =
-        `${editorState.fontSize}px "Noto Sans KR", sans-serif`;
-
-
-    ctx.fillStyle =
-        editorState.fontColor;
-
-
-    ctx.textAlign = "center";
-
-    ctx.textBaseline = "middle";
-
-
-    const maxWidth =
-        canvas.width * 0.8;
-
-
-    const lineHeight =
-        editorState.fontSize * 1.3;
-
-
-    drawWrappedText(
-
-        ctx,
-
-        editorState.text,
-
-        editorState.textX,
-
-        editorState.textY,
-
-        maxWidth,
-
-        lineHeight
-
-    );
 
 }
+
+
+
+
+
+
+
+
 // =======================================
-// Canvas에 텍스트 출력
-// (미리보기 / 다운로드 공용)
+// Text Rendering
 // =======================================
 
-function drawTextToContext(
 
+function drawText(
     context,
+    width,
+    height
+){
 
-    canvasWidth,
 
-    canvasHeight
-
-) {
-
-    if (!editorState.text) {
+    if(!editorState.text){
 
         return;
 
     }
+
+
+
 
     const imageRect =
         getImageRect(
-            canvasWidth,
-            canvasHeight
+            width,
+            height
         );
 
-    const drawX =
+
+
+    if(!imageRect){
+
+        return;
+
+    }
+
+
+
+
+    const x =
         imageRect.x +
         editorState.textX *
         imageRect.width;
 
-    const drawY =
+
+
+    const y =
         imageRect.y +
         editorState.textY *
         imageRect.height;
 
+
+
+
     const fontSize =
         editorState.fontSize *
-        (imageRect.height / canvas.height);
+        (
+            imageRect.height /
+            canvas.height
+        );
+
+
+
+
 
     context.font =
         `${fontSize}px "Noto Sans KR", sans-serif`;
 
+
+
     context.fillStyle =
         editorState.fontColor;
+
+
 
     context.textAlign =
         "center";
 
+
+
     context.textBaseline =
         "middle";
 
-    const maxWidth =
-        imageRect.width * 0.8;
 
-    const lineHeight =
-        fontSize * 1.3;
+
 
     drawWrappedText(
 
@@ -515,113 +843,126 @@ function drawTextToContext(
 
         editorState.text,
 
-        drawX,
+        x,
 
-        drawY,
+        y,
 
-        maxWidth,
+        imageRect.width * 0.8,
 
-        lineHeight
+        fontSize * 1.3
 
     );
 
-}
-// =======================================
-// 여러 줄 텍스트 출력
-// =======================================
 
-// =======================================
-// 여러 줄 텍스트 출력
-// 한글/영문/이모지 자동 줄바꿈 지원
-// =======================================
-// =======================================
-// 여러 줄 텍스트 출력
-// 문단 가운데 정렬
-// =======================================
+}
+
+
+
+
+
+
 
 function drawWrappedText(
-
     context,
-
     text,
-
     x,
-
     y,
-
     maxWidth,
-
     lineHeight
+){
 
-) {
 
     const paragraphs =
         text.split("\n");
 
+
+
     const lines = [];
 
-    for (const paragraph of paragraphs) {
 
-        if (paragraph === "") {
 
-            lines.push("");
 
-            continue;
+    paragraphs.forEach(
+        paragraph => {
 
-        }
 
-        let line = "";
+            let line = "";
 
-        for (const char of paragraph) {
 
-            const testLine =
-                line + char;
 
-            if (
+            for(
+                const char of paragraph
+            ){
 
-                context.measureText(testLine).width >
 
-                maxWidth &&
+                const test =
+                    line + char;
 
-                line !== ""
 
-            ) {
+
+                if(
+
+                    context.measureText(test)
+                    .width > maxWidth
+
+                    &&
+
+                    line !== ""
+
+                ){
+
+
+                    lines.push(line);
+
+                    line = char;
+
+
+                }
+
+                else{
+
+
+                    line = test;
+
+
+                }
+
+
+            }
+
+
+
+
+            if(line){
 
                 lines.push(line);
 
-                line = char;
-
             }
 
-            else {
 
-                line = testLine;
-
-            }
 
         }
 
-        if (line !== "") {
+    );
 
-            lines.push(line);
 
-        }
 
-    }
 
     const totalHeight =
-
-        (lines.length - 1) *
-
+        (lines.length - 1)
+        *
         lineHeight;
 
+
+
     let currentY =
+        y - totalHeight / 2;
 
-        y -
 
-        totalHeight / 2;
 
-    for (const line of lines) {
+
+    lines.forEach(line => {
+
 
         context.fillText(
 
@@ -633,513 +974,601 @@ function drawWrappedText(
 
         );
 
-        currentY +=
 
-            lineHeight;
+        currentY += lineHeight;
 
-    }
+
+    });
+
 
 }
 
+
+
+
+
+
+
 // =======================================
-// 텍스트 선택 박스
+// Selection Box
 // =======================================
 
-function drawSelectionBox() {
 
-    if (!editorState.textSelected) {
-
-        return;
-
-    }
-
-    if (!editorState.text) {
-
-        return;
-
-    }
-
-    ctx.font =
-        `${editorState.fontSize}px "Noto Sans KR", sans-serif`;
-
-    const textWidth =
-        ctx.measureText(editorState.text).width;
-
-    const padding = 10;
-
-    const boxWidth =
-        textWidth + padding * 2;
-
-    const boxHeight =
-        editorState.fontSize + padding * 2;
-
-    ctx.strokeStyle = "#3b82f6";
-
-    ctx.lineWidth = 2;
-
-    ctx.strokeRect(
-
-        editorState.textX - boxWidth / 2,
-
-        editorState.textY - boxHeight / 2,
-
-        boxWidth,
-
-        boxHeight
-
-    );
-
-    console.log("drawSelectionBox 실행");
-}
-// drawSelectionBoxToContext 함수 추가
-// =================================
-function drawSelectionBoxToContext(
-
+function drawSelectionBox(
     context,
+    width,
+    height
+){
 
-    canvasWidth,
 
-    canvasHeight
-
-) {
-
-    if (!editorState.textSelected || !editorState.text) {
+    if(
+        !editorState.textSelected ||
+        !editorState.text
+    ){
 
         return;
 
     }
 
-    const imageRect =
+
+
+
+    const rect =
         getImageRect(
-            canvasWidth,
-            canvasHeight
+            width,
+            height
         );
 
-    const drawX =
-        imageRect.x +
-        editorState.textX *
-        imageRect.width;
 
-    const drawY =
-        imageRect.y +
+
+    const x =
+        rect.x +
+        editorState.textX *
+        rect.width;
+
+
+
+    const y =
+        rect.y +
         editorState.textY *
-        imageRect.height;
+        rect.height;
+
+
 
     const fontSize =
         editorState.fontSize *
-        (imageRect.height / canvas.height);
+        (
+            rect.height /
+            canvas.height
+        );
+
+
+
 
     context.font =
         `${fontSize}px "Noto Sans KR", sans-serif`;
+
+
+
 
     const textWidth =
         context.measureText(
             editorState.text
         ).width;
 
+
+
     const padding = 10;
+
+
 
     context.strokeStyle =
         "#3b82f6";
 
+
+
     context.lineWidth = 2;
+
+
+
 
     context.strokeRect(
 
-        drawX -
+        x -
         (textWidth + padding * 2) / 2,
 
-        drawY -
+        y -
         (fontSize + padding * 2) / 2,
 
-        textWidth +
-        padding * 2,
+        textWidth + padding * 2,
 
-        fontSize +
-        padding * 2
+        fontSize + padding * 2
 
     );
 
+
 }
-// =======================================
-// 문구 입력 변경
-// =======================================
-
-textInput.addEventListener("input", function() {
 
 
 
-
-    editorState.text = textInput.value;
-    
-    drawImage();
-
-    console.log("drawImage 실행");
-
-});
 
 
 
 
 // =======================================
-// 글자 크기 변경
+// Canvas Drag System
 // =======================================
 
-fontSize.addEventListener("input", function() {
 
-
-    editorState.fontSize =
-        Number(fontSize.value);
-
-
-    fontSizeValue.textContent =
-        `${fontSize.value}px`;
-
-
-    drawImage();
-
-
-});
+canvas.addEventListener(
+    "mousedown",
+    startDrag
+);
 
 
 
-
-// =======================================
-// 글자 색상 변경
-// =======================================
-
-fontColor.addEventListener("input", function() {
+canvas.addEventListener(
+    "mousemove",
+    moveDrag
+);
 
 
-    editorState.fontColor =
-        fontColor.value;
+
+canvas.addEventListener(
+    "mouseup",
+    stopDrag
+);
 
 
-    drawImage();
+
+canvas.addEventListener(
+    "mouseleave",
+    stopDrag
+);
 
 
-});
-
-// =======================================
-// 이미지 다운로드
-// =======================================
-// PNG 다운로드
-
-downloadPng.addEventListener("click", function () {
-
-    downloadImage("png");
-
-});
 
 
-// JPEG 다운로드
 
-downloadJpeg.addEventListener("click", function () {
 
-    downloadImage("jpeg");
+function startDrag(event){
 
-});
-// =======================================
-// 화면비 변경
-// =======================================
-
-ratio1to1.addEventListener("click", function () {
-
-    setCanvasRatio("1:1");
-
-});
-
-ratio4to5.addEventListener("click", function () {
-
-    setCanvasRatio("4:5");
-
-});
-
-ratio9to16.addEventListener("click", function () {
-
-    setCanvasRatio("9:16");
-
-});
-
-// 마우스 드래그 구현 함수
-// =======================================
-// 마우스 누르기
-// =======================================
-
-canvas.addEventListener("mousedown", function (event) {
 
     const mouse =
-        getCanvasMousePosition(event);
+        getMousePosition(event);
 
-    if (
 
+
+    if(
         isTextClicked(
             mouse.x,
             mouse.y
         )
+    ){
 
-    ) {
 
-        editorState.textSelected = true;
+        editorState.textSelected =
+            true;
 
-        isDragging = true;
 
-    }
+        isDragging =
+            true;
 
-    else {
-
-        editorState.textSelected = false;
 
     }
 
-    drawImage();
+    else{
 
-});
-// =======================================
-// 마우스 이동
-// =======================================
 
-canvas.addEventListener("mousemove", function (event) {
+        editorState.textSelected =
+            false;
 
-    if (!isDragging) {
+
+    }
+
+
+
+    render();
+
+
+}
+
+
+
+
+
+
+function moveDrag(event){
+
+
+    if(!isDragging){
 
         return;
 
     }
 
-    const mouse =
-        getCanvasMousePosition(event);
 
-    const imageRect =
+
+
+    const mouse =
+        getMousePosition(event);
+
+
+
+    const rect =
         getImageRect(
             canvas.width,
             canvas.height
         );
 
+
+
     editorState.textX =
+        (mouse.x - rect.x)
+        /
+        rect.width;
 
-        (mouse.x - imageRect.x) /
 
-        imageRect.width;
 
     editorState.textY =
+        (mouse.y - rect.y)
+        /
+        rect.height;
 
-        (mouse.y - imageRect.y) /
 
-        imageRect.height;
 
-    drawImage();
+    editorState.textX =
+        clamp(
+            editorState.textX,
+            0,
+            1
+        );
 
-});
-// =======================================
-// 마우스 떼기
-// =======================================
 
-canvas.addEventListener("mouseup", function () {
+
+    editorState.textY =
+        clamp(
+            editorState.textY,
+            0,
+            1
+        );
+
+
+
+
+    render();
+
+
+}
+
+
+
+
+
+
+function stopDrag(){
+
 
     isDragging = false;
 
-});
-// =======================================
-// Canvas 밖으로 나감
-// =======================================
 
-canvas.addEventListener("mouseleave", function () {
+}
 
-    isDragging = false;
 
-});
-// 입력처리함수
-// =============================
-// =============================
-function isTextClicked(mouseX, mouseY) {
 
-    if (!editorState.text) {
+
+
+
+function getMousePosition(event){
+
+
+    const rect =
+        canvas.getBoundingClientRect();
+
+
+
+    return {
+
+
+        x:
+        (
+            event.clientX -
+            rect.left
+        )
+        *
+        canvas.width /
+        rect.width,
+
+
+
+        y:
+        (
+            event.clientY -
+            rect.top
+        )
+        *
+        canvas.height /
+        rect.height
+
+
+    };
+
+
+}
+
+
+
+
+
+
+function isTextClicked(
+    x,
+    y
+){
+
+
+    if(!editorState.text){
 
         return false;
 
     }
 
-    const imageRect =
+
+
+    const rect =
         getImageRect(
             canvas.width,
             canvas.height
         );
 
-    const drawX =
-        imageRect.x +
-        editorState.textX *
-        imageRect.width;
 
-    const drawY =
-        imageRect.y +
+
+    const textX =
+        rect.x +
+        editorState.textX *
+        rect.width;
+
+
+
+    const textY =
+        rect.y +
         editorState.textY *
-        imageRect.height;
+        rect.height;
+
+
+
 
     const fontSize =
         editorState.fontSize *
-        (imageRect.height / canvas.height);
+        (
+            rect.height /
+            canvas.height
+        );
+
+
 
     ctx.font =
         `${fontSize}px "Noto Sans KR", sans-serif`;
 
-    const textWidth =
+
+
+    const width =
         ctx.measureText(
             editorState.text
         ).width;
 
+
+
+
     return (
 
-        mouseX >= drawX - textWidth / 2 &&
-        mouseX <= drawX + textWidth / 2 &&
-        mouseY >= drawY - fontSize / 2 &&
-        mouseY <= drawY + fontSize / 2
+        x >
+        textX - width / 2
 
+        &&
+
+        x <
+        textX + width / 2
+
+        &&
+
+        y >
+        textY - fontSize / 2
+
+        &&
+
+        y <
+        textY + fontSize / 2
+
+    );
+
+
+}
+
+
+
+
+
+
+function clamp(
+    value,
+    min,
+    max
+){
+
+    return Math.min(
+        Math.max(value,min),
+        max
     );
 
 }
 
-// 입력처리함수 2
+
+
+
+
+
+
+
 // =======================================
-// Canvas 좌표 계산
+// Ratio System
 // =======================================
 
-function getCanvasMousePosition(event) {
 
-    const rect = canvas.getBoundingClientRect();
+Object.keys(ratioButtons)
+.forEach(ratio => {
 
-    const scaleX = canvas.width / rect.width;
-    const scaleY = canvas.height / rect.height;
 
-    return {
+    ratioButtons[ratio]
+    .addEventListener(
+        "click",
+        () => {
 
-        x: (event.clientX - rect.left) * scaleX,
+            setCanvasRatio(ratio);
 
-        y: (event.clientY - rect.top) * scaleY
+        }
+    );
+
+
+});
+
+
+
+
+
+
+function setCanvasRatio(ratio){
+
+
+    editorState.ratio =
+        ratio;
+
+
+
+    const sizes = {
+
+
+        "1:1":
+        [600,600],
+
+
+        "4:5":
+        [600,750],
+
+
+        "9:16":
+        [600,1067]
+
 
     };
 
-}
 
-// =======================================
-// Canvas 화면비 변경
-// =======================================
 
-function setCanvasRatio(ratio) {
+    canvas.width =
+        sizes[ratio][0];
 
-    editorState.ratio = ratio;
 
-    let previewWidth = 600;
-    let previewHeight = 600;
+    canvas.height =
+        sizes[ratio][1];
 
-    switch (ratio) {
 
-        case "1:1":
 
-            previewWidth = 600;
-            previewHeight = 600;
+    render();
 
-            break;
-
-        case "4:5":
-
-            previewWidth = 600;
-            previewHeight = 750;
-
-            break;
-
-        case "9:16":
-
-            previewWidth = 600;
-            previewHeight = 1067;
-
-            break;
-
-    }
-
-    // 실제 Canvas 크기 변경
-    canvas.width = previewWidth;
-    canvas.height = previewHeight;
-
-    drawImage();
 
 }
 
-setCanvasRatio("1:1");
+
+
+
+
 
 // =======================================
-// Canvas 이미지 다운로드
+// Download
 // =======================================
 
-// =======================================
-// 이미지 다운로드
-// =======================================
 
-function downloadImage(type) {
-
-
-    // 비율별 출력 크기
-
-    let outputWidth = 800;
-    let outputHeight = 800;
+downloadPng.addEventListener(
+    "click",
+    () => downloadImage("png")
+);
 
 
-    if (editorState.ratio === "4:5") {
 
-        outputWidth = 800;
-        outputHeight = 1000;
+downloadJpeg.addEventListener(
+    "click",
+    () => downloadImage("jpeg")
+);
+
+
+
+
+function downloadImage(type){
+
+
+    if(!editorState.image){
+
+        alert(
+            "이미지를 먼저 업로드하세요."
+        );
+
+        return;
 
     }
 
 
-    if (editorState.ratio === "9:16") {
 
-        outputWidth = 900;
-        outputHeight = 1600;
-
-    }
+    const output = {
 
 
+        "1:1":
+        [800,800],
 
-    // 다운로드용 임시 Canvas
+
+        "4:5":
+        [800,1000],
+
+
+        "9:16":
+        [900,1600]
+
+
+    };
+
+
+
+    const size =
+        output[editorState.ratio];
+
+
 
     const exportCanvas =
         document.createElement("canvas");
+
+
+
+    exportCanvas.width =
+        size[0];
+
+
+
+    exportCanvas.height =
+        size[1];
+
 
 
     const exportCtx =
         exportCanvas.getContext("2d");
 
 
-    exportCanvas.width =
-        outputWidth;
 
-
-    exportCanvas.height =
-        outputHeight;
-
-
-
-    // ===============================
-    // 이미지 그리기
-    // ===============================
-
-    const img = editorState.image;
-
-
-    if (!img) {
-
-        return;
-
-    }
-    
     renderCanvas(
 
         exportCtx,
 
-        outputWidth,
+        size[0],
 
-        outputHeight,
+        size[1],
 
         false
 
@@ -1147,32 +1576,31 @@ function downloadImage(type) {
 
 
 
-    // ===============================
-    // 저장
-    // ===============================
-
-    exportCanvas.toBlob(function(blob) {
+    exportCanvas.toBlob(blob => {
 
 
         const url =
             URL.createObjectURL(blob);
 
 
-        const a =
+
+        const link =
             document.createElement("a");
 
 
-        a.href = url;
 
-
-        a.download =
-            type === "png"
-            ? "image-result.png"
-            : "image-result.jpeg";
+        link.href =
+            url;
 
 
 
-        a.click();
+        link.download =
+            `image-result.${type === "png" ? "png":"jpeg"}`;
+
+
+
+        link.click();
+
 
 
         URL.revokeObjectURL(url);
@@ -1180,127 +1608,1005 @@ function downloadImage(type) {
 
     },
 
+
     type === "png"
-    ? "image/png"
-    : "image/jpeg"
+    ?
+    "image/png"
+    :
+    "image/jpeg"
+
 
     );
 
 
 }
+// =======================================
+// script.js 3/3
+// Template + JSON + Init
+// =======================================
+
+
+
 
 // =======================================
-// 템플릿 저장
+// Template System
 // =======================================
 
-saveTemplateButton.addEventListener("click", saveTemplate);
 
-function saveTemplate()
-{
+saveTemplateButton.addEventListener(
+    "click",
+    saveTemplate
+);
+
+
+
+loadTemplateButton.addEventListener(
+    "click",
+    loadSelectedTemplate
+);
+
+
+
+updateTemplateButton.addEventListener(
+    "click",
+    updateTemplate
+);
+
+
+
+deleteTemplateButton.addEventListener(
+    "click",
+    deleteTemplate
+);
+
+
+
+
+
+
+function saveTemplate(){
+
 
     const name =
-        templateName.value.trim();
+        templateNameInput.value.trim();
 
-    if(name === "")
-    {
-        alert("템플릿 이름을 입력하세요.");
+
+
+    if(!name){
+
+        alert(
+            "템플릿 이름을 입력하세요."
+        );
+
         return;
+
     }
+
+
 
     const template = {
 
-        id: crypto.randomUUID(),
 
-        name: name,
+        id:
+            crypto.randomUUID(),
 
-        text: editorState.text,
 
-        textX: editorState.textX,
+        name,
 
-        textY: editorState.textY,
 
-        fontSize: editorState.fontSize,
+        text:
+            editorState.text,
 
-        fontColor: editorState.fontColor,
 
-        ratio: editorState.ratio
+        textX:
+            editorState.textX,
+
+
+        textY:
+            editorState.textY,
+
+
+        fontSize:
+            editorState.fontSize,
+
+
+        fontColor:
+            editorState.fontColor,
+
+
+        ratio:
+            editorState.ratio,
+
+
+        createdAt:
+            new Date().toISOString()
+
 
     };
 
+
+
+
     templates.push(template);
+
+
 
     saveTemplates();
 
+
+
     renderTemplateList();
 
-    templateName.value = "";
+
+
+    templateNameInput.value = "";
+
 
 }
 
-// =======================================
-// localStorage 저장
-// =======================================
 
-function saveTemplates()
-{
+
+
+
+
+
+function saveTemplates(){
+
 
     localStorage.setItem(
 
-        "templates",
+        "imageTextTemplates",
 
-        JSON.stringify(templates)
+        JSON.stringify(
+            templates
+        )
 
     );
 
+
 }
 
-// =======================================
-// localStorage 불러오기
-// =======================================
 
-function loadTemplates()
-{
 
-    const saved =
 
-        localStorage.getItem("templates");
 
-    if(saved)
-    {
 
-        templates = JSON.parse(saved);
+function loadTemplates(){
+
+
+    const data =
+        localStorage.getItem(
+            "imageTextTemplates"
+        );
+
+
+
+    if(!data){
+
+        return;
 
     }
 
+
+
+    try{
+
+
+        templates =
+            JSON.parse(data);
+
+
+    }
+
+    catch(error){
+
+
+        templates = [];
+
+
+    }
+
+
 }
 
-// =======================================
-// 템플릿 목록 출력
-// =======================================
 
-function renderTemplateList()
-{
+
+
+
+
+
+function renderTemplateList(){
+
 
     templateList.innerHTML = "";
 
-    templates.forEach(function(template)
-    {
 
-        const li =
-            document.createElement("li");
 
-        li.textContent =
+    templates.forEach(template => {
+
+
+
+        const card =
+            document.createElement(
+                "div"
+            );
+
+
+
+        card.className =
+            "template-card";
+
+
+
+        const title =
+            document.createElement(
+                "span"
+            );
+
+
+
+        title.textContent =
             template.name;
 
-        li.dataset.id =
-            template.id;
 
-        templateList.appendChild(li);
+
+
+        const selectButton =
+            document.createElement(
+                "button"
+            );
+
+
+
+        selectButton.textContent =
+            "선택";
+
+
+
+        selectButton.onclick =
+            () => {
+
+
+                selectedTemplateId =
+                    template.id;
+
+
+                alert(
+                    "템플릿이 선택되었습니다."
+                );
+
+
+            };
+
+
+
+
+
+        card.appendChild(title);
+
+        card.appendChild(selectButton);
+
+
+
+        templateList.appendChild(card);
+
+
 
     });
 
+
 }
+
+
+
+
+
+
+
+function loadSelectedTemplate(){
+
+
+    const template =
+        templates.find(
+
+            item =>
+            item.id === selectedTemplateId
+
+        );
+
+
+
+    if(!template){
+
+
+        alert(
+            "템플릿을 선택하세요."
+        );
+
+
+        return;
+
+
+    }
+
+
+
+    applyTemplate(template);
+
+
+}
+
+
+
+
+
+
+
+function applyTemplate(template){
+
+
+    editorState.text =
+        template.text;
+
+
+
+    editorState.textX =
+        template.textX;
+
+
+
+    editorState.textY =
+        template.textY;
+
+
+
+    editorState.fontSize =
+        template.fontSize;
+
+
+
+    editorState.fontColor =
+        template.fontColor;
+
+
+
+    textInput.value =
+        template.text;
+
+
+
+    fontSizeInput.value =
+        template.fontSize;
+
+
+
+    fontColorInput.value =
+        template.fontColor;
+
+
+
+    setCanvasRatio(
+        template.ratio
+    );
+
+
+
+    render();
+
+
+}
+
+
+
+
+
+
+
+function updateTemplate(){
+
+
+    const template =
+        templates.find(
+
+            item =>
+            item.id === selectedTemplateId
+
+        );
+
+
+
+    if(!template){
+
+        alert(
+            "수정할 템플릿을 선택하세요."
+        );
+
+
+        return;
+
+    }
+
+
+
+    template.text =
+        editorState.text;
+
+
+
+    template.textX =
+        editorState.textX;
+
+
+
+    template.textY =
+        editorState.textY;
+
+
+
+    template.fontSize =
+        editorState.fontSize;
+
+
+
+    template.fontColor =
+        editorState.fontColor;
+
+
+
+    template.ratio =
+        editorState.ratio;
+
+
+
+
+    saveTemplates();
+
+
+
+    renderTemplateList();
+
+
+}
+
+
+
+
+
+
+
+function deleteTemplate(){
+
+
+    templates =
+        templates.filter(
+
+            item =>
+            item.id !== selectedTemplateId
+
+        );
+
+
+
+    selectedTemplateId =
+        null;
+
+
+
+    saveTemplates();
+
+
+
+    renderTemplateList();
+
+
+}
+
+
+
+
+
+
+
+// =======================================
+// JSON Export / Import
+// =======================================
+
+
+exportJsonButton.addEventListener(
+    "click",
+    exportJSON
+);
+
+
+
+jsonUpload.addEventListener(
+    "change",
+    importJSON
+);
+
+
+
+
+
+
+
+function createJSONData(){
+
+
+    return {
+
+
+        version:
+            editorState.version,
+
+
+
+        text:
+            editorState.text,
+
+
+
+        textX:
+            editorState.textX,
+
+
+
+        textY:
+            editorState.textY,
+
+
+
+        fontSize:
+            editorState.fontSize,
+
+
+
+        fontColor:
+            editorState.fontColor,
+
+
+
+        ratio:
+            editorState.ratio
+
+
+
+    };
+
+
+}
+
+
+
+
+
+
+
+function exportJSON(){
+
+
+    const data =
+        JSON.stringify(
+
+            createJSONData(),
+
+            null,
+
+            4
+
+        );
+
+
+
+    const blob =
+        new Blob(
+
+            [
+                data
+            ],
+
+            {
+                type:
+                "application/json"
+            }
+
+        );
+
+
+
+    const url =
+        URL.createObjectURL(blob);
+
+
+
+    const link =
+        document.createElement(
+            "a"
+        );
+
+
+
+    link.href =
+        url;
+
+
+
+    link.download =
+        "image-template.json";
+
+
+
+    link.click();
+
+
+
+    URL.revokeObjectURL(url);
+
+
+
+}
+
+
+
+
+
+
+
+function importJSON(event){
+
+
+    const file =
+        event.target.files[0];
+
+
+
+    if(!file){
+
+        return;
+
+    }
+
+
+
+    const reader =
+        new FileReader();
+
+
+
+
+
+    reader.onload =
+    function(e){
+
+
+
+        try{
+
+
+            const data =
+                JSON.parse(
+                    e.target.result
+                );
+
+
+
+            validateJSON(data);
+
+
+
+            editorState.text =
+                data.text || "";
+
+
+
+            editorState.textX =
+                clamp(
+                    Number(data.textX) || 0.5,
+                    0,
+                    1
+                );
+
+
+
+            editorState.textY =
+                clamp(
+                    Number(data.textY) || 0.5,
+                    0,
+                    1
+                );
+
+
+
+            editorState.fontSize =
+                clamp(
+                    Number(data.fontSize) || 40,
+                    LIMIT.minFontSize,
+                    LIMIT.maxFontSize
+                );
+
+
+
+            editorState.fontColor =
+                data.fontColor || "#ffffff";
+
+
+
+            setCanvasRatio(
+                data.ratio || "1:1"
+            );
+
+
+
+            textInput.value =
+                editorState.text;
+
+
+
+            fontSizeInput.value =
+                editorState.fontSize;
+
+
+
+            fontColorInput.value =
+                editorState.fontColor;
+
+
+
+            render();
+
+
+
+            showMessage(
+                jsonMessage,
+                "JSON을 불러왔습니다.",
+                "success"
+            );
+
+
+
+        }
+
+        catch(error){
+
+
+
+            showMessage(
+                jsonMessage,
+                "잘못된 JSON 파일입니다.",
+                "error"
+            );
+
+
+        }
+
+
+    };
+
+
+
+    reader.readAsText(file);
+
+
+}
+
+
+
+
+
+
+
+function validateJSON(data){
+
+
+    // ================================
+    // 1. 기본 객체 검사
+    // ================================
+
+    if(
+        typeof data !== "object" ||
+        data === null ||
+        Array.isArray(data)
+    ){
+
+        throw new Error(
+            "JSON 형식이 올바르지 않습니다."
+        );
+
+    }
+
+
+
+
+
+    // ================================
+    // 2. 필수 항목 검사
+    // ================================
+
+    const requiredFields = [
+
+        "text",
+
+        "textX",
+
+        "textY",
+
+        "fontSize",
+
+        "fontColor",
+
+        "ratio"
+
+    ];
+
+
+
+    const missingFields =
+        requiredFields.filter(
+
+            field =>
+            !(field in data)
+
+        );
+
+
+
+
+    if(
+        missingFields.length > 0
+    ){
+
+        throw new Error(
+
+            `필수 항목이 없습니다: ${missingFields.join(", ")}`
+
+        );
+
+    }
+
+
+
+
+
+
+
+    // ================================
+    // 3. 데이터 타입 검사
+    // ================================
+
+
+    if(
+        typeof data.text !== "string"
+    ){
+
+        throw new Error(
+            "text 값은 문자열이어야 합니다."
+        );
+
+    }
+
+
+
+
+    if(
+        typeof data.textX !== "number" ||
+        typeof data.textY !== "number"
+    ){
+
+        throw new Error(
+            "텍스트 위치 값이 올바르지 않습니다."
+        );
+
+    }
+
+
+
+
+
+    if(
+        typeof data.fontSize !== "number"
+    ){
+
+        throw new Error(
+            "fontSize 값이 올바르지 않습니다."
+        );
+
+    }
+
+
+
+
+
+    if(
+        typeof data.fontColor !== "string"
+    ){
+
+        throw new Error(
+            "fontColor 값이 올바르지 않습니다."
+        );
+
+    }
+
+
+
+
+
+    if(
+        ![
+            "1:1",
+            "4:5",
+            "9:16"
+
+        ].includes(data.ratio)
+
+    ){
+
+        throw new Error(
+            "지원하지 않는 화면비입니다."
+        );
+
+    }
+
+
+
+
+
+    // ================================
+    // 4. 범위 검사
+    // ================================
+
+
+    if(
+        data.textX < 0 ||
+        data.textX > 1 ||
+        data.textY < 0 ||
+        data.textY > 1
+    ){
+
+        throw new Error(
+            "텍스트 위치 범위가 올바르지 않습니다."
+        );
+
+    }
+
+
+
+
+
+    if(
+        data.fontSize < LIMIT.minFontSize ||
+        data.fontSize > LIMIT.maxFontSize
+    ){
+
+        throw new Error(
+            "글자 크기 범위를 벗어났습니다."
+        );
+
+    }
+
+
+}
+
+
+
+
+
+
+
+// =======================================
+// Initial Start
+// =======================================
+
+
+setCanvasRatio(
+    "1:1"
+);
+
+
 
 loadTemplates();
 
+
 renderTemplateList();
+
+
+render();

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="ko">
+
 <head>
     <meta charset="UTF-8">
 
-    <!-- 모바일 화면 대응 -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>이미지 & 텍스트 합성 도구</title>
@@ -11,257 +11,352 @@
     <link rel="stylesheet" href="style.css">
 </head>
 
+
 <body>
 
-    <header>
-        <h1>이미지 & 텍스트 합성 도구</h1>
-        <p>
-            이미지를 업로드하고 원하는 문구를 추가하여
-            나만의 이미지를 제작합니다.
-        </p>
-    </header>
+<header>
+    <h1>이미지 & 텍스트 합성 도구</h1>
 
-
-    <main>
-
-        <!-- =========================
-             이미지 / 텍스트 편집 영역
-             카드 1 관련
-        ========================== -->
-        <section class="editor-panel">
-
-            <h2>편집 도구</h2>
-
-
-            <!-- 이미지 업로드 -->
-            <div class="control-group">
-
-                <label for="imageUpload">
-                    이미지 선택
-                </label>
-
-                <input 
-                    type="file" 
-                    id="imageUpload"
-                    accept="image/png, image/jpeg"
-                >
-
-                <p id="fileMessage">
-                    PNG, JPEG 파일만 지원합니다.
-                </p>
-
-            </div>
+    <p>
+        이미지를 업로드하고 원하는 문구를 추가하여
+        나만의 이미지를 제작합니다.
+    </p>
+</header>
 
 
 
-            <!-- 문구 입력 -->
-            <div class="control-group">
-
-                <label for="textInput">
-                    문구 입력
-                </label>
-
-                <textarea 
-                    id="textInput"
-                    placeholder="이미지 위에 표시할 문구를 입력하세요."
-                ></textarea>
-
-            </div>
+<main>
 
 
+    <!-- =========================
+         편집 도구
+    ========================== -->
 
-            <!-- 글자 크기 -->
-            <div class="control-group">
+    <section class="editor-panel">
 
-                <label for="fontSize">
-                    글자 크기
-                </label>
-
-                <input 
-                    type="range"
-                    id="fontSize"
-                    min="10"
-                    max="100"
-                    value="40"
-                >
-
-                <span id="fontSizeValue">
-                    40px
-                </span>
-
-            </div>
+        <h2>편집 도구</h2>
 
 
+        <div class="control-group">
 
-            <!-- 글자 색상 -->
-            <div class="control-group">
+            <label for="imageUpload">
+                이미지 선택
+            </label>
 
-                <label for="fontColor">
-                    글자 색상
-                </label>
-
-                <input 
-                    type="color"
-                    id="fontColor"
-                    value="#ffffff"
-                >
-
-            </div>
-
-
-        </section>
-
-
-
-
-        <!-- =========================
-             미리보기 영역
-             Canvas 사용 예정
-             카드 1,2 관련
-        ========================== -->
-        <section class="preview-panel">
-
-            <h2>미리보기</h2>
-
-
-            <!-- 최종 합성 이미지가 표시될 영역 -->
-            <canvas 
-                id="previewCanvas"
-                width="600"
-                height="600"
-            >
-            </canvas>
-
-
-            <!-- 화면비 선택 -->
-            <div class="ratio-control">
-
-                <h3>화면비 선택</h3>
-
-                <button id="ratio1to1">
-                    1:1
-                </button>
-
-                <button id="ratio4to5">
-                    4:5
-                </button>
-
-                <button id="ratio9to16">
-                 9:16
-                </button>
-                
-            </div>
-
-           <!-- 다운로드 -->
-            <div class="download-control">
-
-                <h3>이미지 저장</h3>
-
-                <button id="downloadPng">
-                    PNG 다운로드
-                </button>
-
-                <button id="downloadJpeg">
-                    JPEG 다운로드
-                </button>
-
-            </div>
-
-        </section>
-
-
-
-
-
-        <!-- =========================
-             템플릿 관리 영역
-             카드 4 관련
-        ========================== -->
-        <section class="template-panel">
-
-            <h2>템플릿 관리</h2>
-
-
-            <input 
-                type="text"
-                id="templateName"
-                placeholder="템플릿 이름"
+            <input
+                type="file"
+                id="imageUpload"
+                accept="image/png, image/jpeg"
             >
 
+            <p id="fileMessage">
+                PNG, JPEG 파일만 지원합니다.
+            </p>
 
-            <div class="template-buttons">
-
-                <button id="saveTemplate">
-                    저장
-                </button>
-
-                <button id="loadTemplate">
-                    불러오기
-                </button>
-
-                <button id="updateTemplate">
-                    수정
-                </button>
-
-                <button id="deleteTemplate">
-                    삭제
-                </button>
-
-            </div>
+        </div>
 
 
-            <!-- 저장된 템플릿 목록 -->
-            <ul id="templateList">
 
-            </ul>
+        <div class="control-group">
 
+            <label for="textInput">
+                문구 입력
+            </label>
 
-        </section>
+            <textarea
+                id="textInput"
+                maxlength="500"
+                placeholder="이미지 위에 표시할 문구를 입력하세요."
+            ></textarea>
+
+            <p id="textCounter">
+                0 / 500
+            </p>
+
+        </div>
 
 
 
 
+        <div class="control-group">
 
-        <!-- =========================
-             JSON 관리 영역
-             카드 5 관련
-        ========================== -->
-        <section class="json-panel">
+            <label for="fontSize">
+                글자 크기
+            </label>
 
-            <h2>JSON 가져오기</h2>
-            
+            <input
+                type="range"
+                id="fontSize"
+                min="10"
+                max="120"
+                value="40"
+            >
 
-            <input 
+            <span id="fontSizeValue">
+                40px
+            </span>
+
+        </div>
+
+
+
+
+        <div class="control-group">
+
+            <label for="fontColor">
+                글자 색상
+            </label>
+
+            <input
+                type="color"
+                id="fontColor"
+                value="#ffffff"
+            >
+
+        </div>
+
+
+    </section>
+
+
+
+
+
+
+    <!-- =========================
+         Canvas 미리보기
+    ========================== -->
+
+    <section class="preview-panel">
+
+
+        <h2>미리보기</h2>
+
+
+        <canvas
+            id="previewCanvas"
+            width="600"
+            height="600"
+        ></canvas>
+
+
+
+
+        <div class="ratio-control">
+
+
+            <h3>
+                화면비 선택
+            </h3>
+
+
+            <button
+                type="button"
+                id="ratio1to1"
+            >
+                1:1
+            </button>
+
+
+            <button
+                type="button"
+                id="ratio4to5"
+            >
+                4:5
+            </button>
+
+
+            <button
+                type="button"
+                id="ratio9to16"
+            >
+                9:16
+            </button>
+
+
+        </div>
+
+
+
+
+
+        <div class="download-control">
+
+
+            <h3>
+                이미지 저장
+            </h3>
+
+
+            <button
+                type="button"
+                id="downloadPng"
+            >
+                PNG 다운로드
+            </button>
+
+
+            <button
+                type="button"
+                id="downloadJpeg"
+            >
+                JPEG 다운로드
+            </button>
+
+
+        </div>
+
+
+
+    </section>
+
+
+
+
+
+
+
+    <!-- =========================
+         템플릿 관리
+    ========================== -->
+
+
+    <section class="template-panel">
+
+
+        <h2>
+            템플릿 관리
+        </h2>
+
+
+
+        <input
+            type="text"
+            id="templateName"
+            placeholder="템플릿 이름"
+            maxlength="50"
+        >
+
+
+
+        <div class="template-buttons">
+
+
+            <button
+                type="button"
+                id="saveTemplate"
+            >
+                저장
+            </button>
+
+
+            <button
+                type="button"
+                id="loadTemplate"
+            >
+                불러오기
+            </button>
+
+
+            <button
+                type="button"
+                id="updateTemplate"
+            >
+                수정
+            </button>
+
+
+            <button
+                type="button"
+                id="deleteTemplate"
+            >
+                삭제
+            </button>
+
+
+        </div>
+
+
+
+
+        <div id="templateList"></div>
+
+
+
+    </section>
+
+
+
+
+
+
+
+    <!-- =========================
+         JSON 관리
+    ========================== -->
+
+
+    <section class="json-panel">
+
+
+        <h2>
+            JSON 관리
+        </h2>
+
+
+
+        <div class="json-buttons">
+
+
+            <button
+                type="button"
+                id="exportJson"
+            >
+                JSON 저장
+            </button>
+
+
+            <input
                 type="file"
                 id="jsonUpload"
                 accept=".json"
             >
 
 
-            <p id="jsonMessage">
-                JSON 템플릿 파일을 가져옵니다.
-            </p>
-
-
-        </section>
-
-
-    </main>
+        </div>
 
 
 
-
-    <footer>
-
-        <p>
-            Image & Text Composer
+        <p id="jsonMessage">
+            JSON 설정 파일을 저장하거나 가져옵니다.
         </p>
 
-    </footer>
+
+
+    </section>
 
 
 
-    <script src="script.js"></script>
+</main>
+
+
+
+
+
+<footer>
+
+    <p>
+        Image & Text Composer
+    </p>
+
+</footer>
+
+
+
+
+<script src="script.js"></script>
+
 
 </body>
+
 </html>
