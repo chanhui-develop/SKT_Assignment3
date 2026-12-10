@@ -70,10 +70,8 @@ const editorState = {
     text: "",
 
     // 글자 위치
-    textX: 300,
-
-    textY: 300,
-
+    textX: 0.5,
+    textY: 0.5,
 
     // 글자 크기
     fontSize: 40,
@@ -262,11 +260,11 @@ function renderCanvas(
 
     if (showSelection) {
 
-        if (showSelection && context === ctx) {
-
-            drawSelectionBox();
-
-        }
+        drawSelectionBoxToContext(
+            context,
+            width,
+            height
+        );
 
     }
 
@@ -443,27 +441,43 @@ function drawTextToContext(
 
     }
 
-    const scaleX =
-        canvasWidth / canvas.width;
+    const imageRect =
+        getImageRect(
+            canvasWidth,
+            canvasHeight
+        );
 
-    const scaleY =
-        canvasHeight / canvas.height;
+    const drawX =
+        imageRect.x +
+        editorState.textX *
+        imageRect.width;
+
+    const drawY =
+        imageRect.y +
+        editorState.textY *
+        imageRect.height;
+
+    const fontSize =
+        editorState.fontSize *
+        (imageRect.height / canvas.height);
 
     context.font =
-        `${editorState.fontSize * scaleY}px "Noto Sans KR", sans-serif`;
+        `${fontSize}px "Noto Sans KR", sans-serif`;
 
     context.fillStyle =
         editorState.fontColor;
 
-    context.textAlign = "center";
+    context.textAlign =
+        "center";
 
-    context.textBaseline = "middle";
+    context.textBaseline =
+        "middle";
 
     const maxWidth =
-        canvasWidth * 0.8;
+        imageRect.width * 0.8;
 
     const lineHeight =
-        editorState.fontSize * scaleY * 1.3;
+        fontSize * 1.3;
 
     drawWrappedText(
 
@@ -471,9 +485,9 @@ function drawTextToContext(
 
         editorState.text,
 
-        editorState.textX * scaleX,
+        drawX,
 
-        editorState.textY * scaleY,
+        drawY,
 
         maxWidth,
 
@@ -496,33 +510,51 @@ function drawTextToContext(
 // =======================================
 
 function drawWrappedText(
+
     context,
+
     text,
+
     x,
+
     y,
+
     maxWidth,
+
     lineHeight
+
 ) {
 
-    const paragraphs = text.split("\n");
+    const paragraphs =
+        text.split("\n");
 
     const lines = [];
 
-
     for (const paragraph of paragraphs) {
+
+        if (paragraph === "") {
+
+            lines.push("");
+
+            continue;
+
+        }
 
         let line = "";
 
-
         for (const char of paragraph) {
 
-
-            const testLine = line + char;
-
+            const testLine =
+                line + char;
 
             if (
-                context.measureText(testLine).width > maxWidth &&
+
+                context.measureText(testLine).width >
+
+                maxWidth &&
+
                 line !== ""
+
             ) {
 
                 lines.push(line);
@@ -539,25 +571,27 @@ function drawWrappedText(
 
         }
 
+        if (line !== "") {
 
-        lines.push(line);
+            lines.push(line);
+
+        }
 
     }
 
-
-
     const totalHeight =
-        (lines.length - 1) * lineHeight;
 
+        (lines.length - 1) *
 
+        lineHeight;
 
     let currentY =
-        y - totalHeight / 2;
 
+        y -
 
+        totalHeight / 2;
 
     for (const line of lines) {
-
 
         context.fillText(
 
@@ -569,8 +603,9 @@ function drawWrappedText(
 
         );
 
+        currentY +=
 
-        currentY += lineHeight;
+            lineHeight;
 
     }
 
@@ -625,6 +660,76 @@ function drawSelectionBox() {
     );
 
     console.log("drawSelectionBox 실행");
+}
+// drawSelectionBoxToContext 함수 추가
+// =================================
+function drawSelectionBoxToContext(
+
+    context,
+
+    canvasWidth,
+
+    canvasHeight
+
+) {
+
+    if (!editorState.textSelected || !editorState.text) {
+
+        return;
+
+    }
+
+    const imageRect =
+        getImageRect(
+            canvasWidth,
+            canvasHeight
+        );
+
+    const drawX =
+        imageRect.x +
+        editorState.textX *
+        imageRect.width;
+
+    const drawY =
+        imageRect.y +
+        editorState.textY *
+        imageRect.height;
+
+    const fontSize =
+        editorState.fontSize *
+        (imageRect.height / canvas.height);
+
+    context.font =
+        `${fontSize}px "Noto Sans KR", sans-serif`;
+
+    const textWidth =
+        context.measureText(
+            editorState.text
+        ).width;
+
+    const padding = 10;
+
+    context.strokeStyle =
+        "#3b82f6";
+
+    context.lineWidth = 2;
+
+    context.strokeRect(
+
+        drawX -
+        (textWidth + padding * 2) / 2,
+
+        drawY -
+        (fontSize + padding * 2) / 2,
+
+        textWidth +
+        padding * 2,
+
+        fontSize +
+        padding * 2
+
+    );
+
 }
 // =======================================
 // 문구 입력 변경
@@ -733,24 +838,31 @@ ratio9to16.addEventListener("click", function () {
 
 canvas.addEventListener("mousedown", function (event) {
 
-    const mouse = getCanvasMousePosition(event);
+    const mouse =
+        getCanvasMousePosition(event);
 
-    if (isTextClicked(mouse.x, mouse.y)) {
+    if (
+
+        isTextClicked(
+            mouse.x,
+            mouse.y
+        )
+
+    ) {
 
         editorState.textSelected = true;
 
         isDragging = true;
 
-    } else {
+    }
+
+    else {
 
         editorState.textSelected = false;
 
     }
 
     drawImage();
-    
-    console.log(mouse.x, mouse.y);
-    console.log(editorState.textX, editorState.textY);
 
 });
 // =======================================
@@ -765,11 +877,26 @@ canvas.addEventListener("mousemove", function (event) {
 
     }
 
-    const mouse = getCanvasMousePosition(event);
+    const mouse =
+        getCanvasMousePosition(event);
 
-    editorState.textX = mouse.x;
+    const imageRect =
+        getImageRect(
+            canvas.width,
+            canvas.height
+        );
 
-    editorState.textY = mouse.y;
+    editorState.textX =
+
+        (mouse.x - imageRect.x) /
+
+        imageRect.width;
+
+    editorState.textY =
+
+        (mouse.y - imageRect.y) /
+
+        imageRect.height;
 
     drawImage();
 
@@ -797,30 +924,46 @@ canvas.addEventListener("mouseleave", function () {
 // =============================
 function isTextClicked(mouseX, mouseY) {
 
+    if (!editorState.text) {
+
+        return false;
+
+    }
+
+    const imageRect =
+        getImageRect(
+            canvas.width,
+            canvas.height
+        );
+
+    const drawX =
+        imageRect.x +
+        editorState.textX *
+        imageRect.width;
+
+    const drawY =
+        imageRect.y +
+        editorState.textY *
+        imageRect.height;
+
+    const fontSize =
+        editorState.fontSize *
+        (imageRect.height / canvas.height);
+
     ctx.font =
-        `${editorState.fontSize}px "Noto Sans KR", sans-serif`;
+        `${fontSize}px "Noto Sans KR", sans-serif`;
 
     const textWidth =
-        ctx.measureText(editorState.text).width;
-
-    const left =
-        editorState.textX - textWidth / 2;
-
-    const right =
-        editorState.textX + textWidth / 2;
-
-    const top =
-        editorState.textY - editorState.fontSize / 2;
-
-    const bottom =
-        editorState.textY + editorState.fontSize / 2;
+        ctx.measureText(
+            editorState.text
+        ).width;
 
     return (
 
-        mouseX >= left &&
-        mouseX <= right &&
-        mouseY >= top &&
-        mouseY <= bottom
+        mouseX >= drawX - textWidth / 2 &&
+        mouseX <= drawX + textWidth / 2 &&
+        mouseY >= drawY - fontSize / 2 &&
+        mouseY <= drawY + fontSize / 2
 
     );
 
