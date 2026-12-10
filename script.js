@@ -232,47 +232,17 @@ function drawImage() {
 
 
 
-    const img = editorState.image;
-
-
-
-    // 비율 유지하며 Canvas에 맞추기
-
-    const scale = Math.min(
-
-        canvas.width / img.width,
-
-        canvas.height / img.height
-
+    drawBackgroundImageToContext(
+        ctx,
+        canvas.width,
+        canvas.height
     );
 
-
-
-    const width = img.width * scale;
-
-    const height = img.height * scale;
-
-
-
-    const x =
-
-        (canvas.width - width) / 2;
-
-
-
-    const y =
-
-        (canvas.height - height) / 2;
-
-    drawBackgroundImage(
-        img,
-        x,
-        y,
-        width,
-        height
+    drawTextToContext(
+        ctx,
+        canvas.width,
+        canvas.height
     );
-    
-    drawText();
 
     drawSelectionBox();
     
@@ -423,11 +393,14 @@ function drawTextToContext(
 
     }
 
-    const fontScale =
+    const scaleX =
         canvasWidth / canvas.width;
 
+    const scaleY =
+        canvasHeight / canvas.height;
+
     context.font =
-        `${editorState.fontSize * fontScale}px "Noto Sans KR", sans-serif`;
+        `${editorState.fontSize * scaleY}px "Noto Sans KR", sans-serif`;
 
     context.fillStyle =
         editorState.fontColor;
@@ -440,7 +413,7 @@ function drawTextToContext(
         canvasWidth * 0.8;
 
     const lineHeight =
-        editorState.fontSize * fontScale * 1.3;
+        editorState.fontSize * scaleY * 1.3;
 
     drawWrappedText(
 
@@ -448,9 +421,9 @@ function drawTextToContext(
 
         editorState.text,
 
-        editorState.textX * fontScale,
+        editorState.textX * scaleX,
 
-        editorState.textY * fontScale,
+        editorState.textY * scaleY,
 
         maxWidth,
 
@@ -833,33 +806,39 @@ function setCanvasRatio(ratio) {
 
     editorState.ratio = ratio;
 
+    let previewWidth = 600;
+    let previewHeight = 600;
+
     switch (ratio) {
 
         case "1:1":
 
-            canvas.style.aspectRatio = "1 / 1";
+            previewWidth = 600;
+            previewHeight = 600;
 
             break;
 
         case "4:5":
 
-            canvas.style.aspectRatio = "4 / 5";
+            previewWidth = 600;
+            previewHeight = 750;
 
             break;
 
         case "9:16":
 
-            canvas.style.aspectRatio = "9 / 16";
+            previewWidth = 600;
+            previewHeight = 1067;
 
             break;
 
     }
 
-    requestAnimationFrame(() => {
+    // 실제 Canvas 크기 변경
+    canvas.width = previewWidth;
+    canvas.height = previewHeight;
 
-        drawImage();
-
-    });
+    drawImage();
 
 }
 
@@ -941,31 +920,14 @@ function downloadImage(type) {
 
     );
 
-    const exportX =
-        editorState.textX *
-        (outputWidth / canvas.width);
+    drawTextToContext(
 
-    const exportY =
-        editorState.textY *
-        (outputHeight / canvas.height);
-
-    exportCtx.font =
-        `${editorState.fontSize}px "Noto Sans KR", sans-serif`;
-
-    exportCtx.fillStyle =
-        editorState.fontColor;
-
-    exportCtx.textAlign = "center";
-
-    exportCtx.textBaseline = "middle";
-
-    drawWrappedText(
         exportCtx,
-        editorState.text,
-        exportX,
-        exportY,
-        outputWidth * 0.8,
-        editorState.fontSize * 1.3
+
+        outputWidth,
+
+        outputHeight
+
     );
 
 
