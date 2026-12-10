@@ -212,40 +212,64 @@ imageUpload.addEventListener("change", function(event) {
 
 function drawImage() {
 
-
-    // Canvas 초기화
-
-    ctx.clearRect(
-        0,
-        0,
-        canvas.width,
-        canvas.height
-    );
-
-
-
     if (!editorState.image) {
 
         return;
 
     }
 
+    renderCanvas(
 
+        ctx,
+
+        canvas.width,
+
+        canvas.height,
+
+        true
+
+    );
+
+}
+// 렌더링 함수 추가
+// ==============================
+// ==============================
+function renderCanvas(
+    context,
+    width,
+    height,
+    showSelection = false
+) {
+
+    context.clearRect(
+        0,
+        0,
+        width,
+        height
+    );
 
     drawBackgroundImageToContext(
-        ctx,
-        canvas.width,
-        canvas.height
+        context,
+        width,
+        height
     );
 
     drawTextToContext(
-        ctx,
-        canvas.width,
-        canvas.height
+        context,
+        width,
+        height
     );
 
-    drawSelectionBox();
-    
+    if (showSelection) {
+
+        if (showSelection && context === ctx) {
+
+            drawSelectionBox();
+
+        }
+
+    }
+
 }
 // drawbackgorundimage 함수 생성
 // =============================
@@ -283,7 +307,43 @@ function drawBackgroundImageToContext(
 
     }
 
-    const scale = Math.min(
+    const rect = getImageRect(
+
+        canvasWidth,
+
+        canvasHeight
+
+    );
+
+    context.drawImage(
+
+        img,
+
+        rect.x,
+
+        rect.y,
+
+        rect.width,
+
+        rect.height
+
+    );
+
+}
+// drawImageRect 함수 생성
+// ===============================
+// ===============================
+function getImageRect(canvasWidth, canvasHeight) {
+
+    const img = editorState.image;
+
+    if (!img) {
+
+        return null;
+
+    }
+
+    const scale = Math.max(
 
         canvasWidth / img.width,
 
@@ -295,27 +355,17 @@ function drawBackgroundImageToContext(
 
     const height = img.height * scale;
 
-    const x =
+    return {
 
-        (canvasWidth - width) / 2;
+        x: (canvasWidth - width) / 2,
 
-    const y =
-
-        (canvasHeight - height) / 2;
-
-    context.drawImage(
-
-        img,
-
-        x,
-
-        y,
+        y: (canvasHeight - height) / 2,
 
         width,
 
         height
 
-    );
+    };
 
 }
 // drawText 함수 생성
@@ -910,23 +960,15 @@ function downloadImage(type) {
 
     }
     
-    drawBackgroundImageToContext(
+    renderCanvas(
 
         exportCtx,
 
         outputWidth,
 
-        outputHeight
+        outputHeight,
 
-    );
-
-    drawTextToContext(
-
-        exportCtx,
-
-        outputWidth,
-
-        outputHeight
+        false
 
     );
 
