@@ -56,6 +56,28 @@ const ratio9to16 =
     document.getElementById("ratio9to16");
 
 // =======================================
+// 템플릿 관련 요소
+// =======================================
+
+const templateName =
+    document.getElementById("templateName");
+
+const saveTemplateButton =
+    document.getElementById("saveTemplate");
+
+const loadTemplateButton =
+    document.getElementById("loadTemplate");
+
+const updateTemplateButton =
+    document.getElementById("updateTemplate");
+
+const deleteTemplateButton =
+    document.getElementById("deleteTemplate");
+
+const templateList =
+    document.getElementById("templateList");
+
+// =======================================
 // 현재 작업 데이터
 // 이후 텍스트, 템플릿 기능에서 확장 예정
 // =======================================
@@ -84,6 +106,14 @@ const editorState = {
 
     ratio: "1:1"
 };
+
+// =======================================
+// 템플릿 데이터
+// =======================================
+
+let templates = [];
+
+let selectedTemplateId = null;
 
 // =======================================
 // 드래그 상태
@@ -1158,3 +1188,119 @@ function downloadImage(type) {
 
 
 }
+
+// =======================================
+// 템플릿 저장
+// =======================================
+
+saveTemplateButton.addEventListener("click", saveTemplate);
+
+function saveTemplate()
+{
+
+    const name =
+        templateName.value.trim();
+
+    if(name === "")
+    {
+        alert("템플릿 이름을 입력하세요.");
+        return;
+    }
+
+    const template = {
+
+        id: crypto.randomUUID(),
+
+        name: name,
+
+        text: editorState.text,
+
+        textX: editorState.textX,
+
+        textY: editorState.textY,
+
+        fontSize: editorState.fontSize,
+
+        fontColor: editorState.fontColor,
+
+        ratio: editorState.ratio
+
+    };
+
+    templates.push(template);
+
+    saveTemplates();
+
+    renderTemplateList();
+
+    templateName.value = "";
+
+}
+
+// =======================================
+// localStorage 저장
+// =======================================
+
+function saveTemplates()
+{
+
+    localStorage.setItem(
+
+        "templates",
+
+        JSON.stringify(templates)
+
+    );
+
+}
+
+// =======================================
+// localStorage 불러오기
+// =======================================
+
+function loadTemplates()
+{
+
+    const saved =
+
+        localStorage.getItem("templates");
+
+    if(saved)
+    {
+
+        templates = JSON.parse(saved);
+
+    }
+
+}
+
+// =======================================
+// 템플릿 목록 출력
+// =======================================
+
+function renderTemplateList()
+{
+
+    templateList.innerHTML = "";
+
+    templates.forEach(function(template)
+    {
+
+        const li =
+            document.createElement("li");
+
+        li.textContent =
+            template.name;
+
+        li.dataset.id =
+            template.id;
+
+        templateList.appendChild(li);
+
+    });
+
+}
+
+loadTemplates();
+
+renderTemplateList();
