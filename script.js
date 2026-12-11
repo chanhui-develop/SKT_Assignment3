@@ -146,6 +146,8 @@ const editorState = {
 
     textY: 0.5,
 
+    textLayout: null,
+
 
 
     fontSize: 40,
@@ -189,6 +191,9 @@ let selectedTemplateId = null;
 
 
 let isDragging = false;
+
+let dragOffsetX = 0;
+let dragOffsetY = 0;
 
 
 
@@ -837,6 +842,8 @@ function drawText(
 
 
 
+    const layout =
+
     drawWrappedText(
 
         context,
@@ -853,136 +860,210 @@ function drawText(
 
     );
 
+if (context === ctx) {
+
+    editorState.textLayout = layout;
+
+}
+console.log(editorState.textLayout);
 
 }
 
 
 
 
+// =======================================
+// 텍스트 레이아웃 계산
+// =======================================
 
-
-
-function drawWrappedText(
+function calculateTextLayout(
     context,
     text,
     x,
     y,
     maxWidth,
     lineHeight
-){
+) {
 
-
-    const paragraphs =
-        text.split("\n");
-
-
+    const paragraphs = text.split("\n");
 
     const lines = [];
 
+    let maxLineWidth = 0;
 
+    for (const paragraph of paragraphs) {
 
+        if (paragraph === "") {
 
-    paragraphs.forEach(
-        paragraph => {
+            lines.push({
+                text: "",
+                width: 0
+            });
 
+            continue;
+        }
 
-            let line = "";
+        let line = "";
 
+        for (const char of paragraph) {
 
+            const testLine = line + char;
 
-            for(
-                const char of paragraph
-            ){
+            const width =
+                context.measureText(testLine).width;
 
+            if (
+                width > maxWidth &&
+                line !== ""
+            ) {
 
-                const test =
-                    line + char;
+                const lineWidth =
+                    context.measureText(line).width;
 
+                lines.push({
 
+                    text: line,
 
-                if(
+                    width: lineWidth
 
-                    context.measureText(test)
-                    .width > maxWidth
+                });
 
-                    &&
+                maxLineWidth = Math.max(
+                    maxLineWidth,
+                    lineWidth
+                );
 
-                    line !== ""
-
-                ){
-
-
-                    lines.push(line);
-
-                    line = char;
-
-
-                }
-
-                else{
-
-
-                    line = test;
-
-
-                }
-
+                line = char;
 
             }
 
+            else {
 
-
-
-            if(line){
-
-                lines.push(line);
+                line = testLine;
 
             }
-
-
 
         }
 
-    );
+        if (line !== "") {
 
+            const lineWidth =
+                context.measureText(line).width;
 
+            lines.push({
 
+                text: line,
+
+                width: lineWidth
+
+            });
+
+            maxLineWidth = Math.max(
+                maxLineWidth,
+                lineWidth
+            );
+
+        }
+
+    }
 
     const totalHeight =
-        (lines.length - 1)
-        *
-        lineHeight;
-
-
+        lines.length * lineHeight;
 
     let currentY =
-        y - totalHeight / 2;
+        y -
+        totalHeight / 2 +
+        lineHeight / 2;
 
+    for (const line of lines) {
 
+        line.x = x;
 
-
-    lines.forEach(line => {
-
-
-        context.fillText(
-
-            line,
-
-            x,
-
-            currentY
-
-        );
-
+        line.y = currentY;
 
         currentY += lineHeight;
 
+    }
 
-    });
+    return {
 
+        lines,
+
+        maxWidth: maxLineWidth,
+
+        totalHeight,
+
+        left:
+            x - maxLineWidth / 2,
+
+        right:
+            x + maxLineWidth / 2,
+
+        top:
+            y - totalHeight / 2,
+
+        bottom:
+            y + totalHeight / 2
+
+    };
 
 }
 
+// =======================================
+// 여러 줄 텍스트 출력
+// =======================================
+
+function drawWrappedText(
+
+    context,
+
+    text,
+
+    x,
+
+    y,
+
+    maxWidth,
+
+    lineHeight
+
+) {
+
+    const layout =
+
+        calculateTextLayout(
+
+            context,
+
+            text,
+
+            x,
+
+            y,
+
+            maxWidth,
+
+            lineHeight
+
+        );
+
+    for (const line of layout.lines) {
+
+        context.fillText(
+
+            line.text,
+
+            line.x,
+
+            line.y
+
+        );
+
+    }
+
+    return layout;
+
+}
 
 
 
@@ -994,98 +1075,48 @@ function drawWrappedText(
 // =======================================
 
 
+// =======================================
+// 텍스트 선택 박스
+// =======================================
+
 function drawSelectionBox(
     context,
     width,
     height
-){
+) {
 
-
-    if(
-        !editorState.textSelected ||
-        !editorState.text
-    ){
+    if (!editorState.textSelected) {
 
         return;
 
     }
 
+    const layout =
+        editorState.textLayout;
 
+    if (!layout) {
 
+        return;
 
-    const rect =
-        getImageRect(
-            width,
-            height
-        );
-
-
-
-    const x =
-        rect.x +
-        editorState.textX *
-        rect.width;
-
-
-
-    const y =
-        rect.y +
-        editorState.textY *
-        rect.height;
-
-
-
-    const fontSize =
-        editorState.fontSize *
-        (
-            rect.height /
-            canvas.height
-        );
-
-
-
-
-    context.font =
-        `${fontSize}px "Noto Sans KR", sans-serif`;
-
-
-
-
-    const textWidth =
-        context.measureText(
-            editorState.text
-        ).width;
-
-
+    }
 
     const padding = 10;
 
-
-
-    context.strokeStyle =
-        "#3b82f6";
-
-
+    context.strokeStyle = "#3b82f6";
 
     context.lineWidth = 2;
 
-
-
-
     context.strokeRect(
 
-        x -
-        (textWidth + padding * 2) / 2,
+        layout.left - padding,
 
-        y -
-        (fontSize + padding * 2) / 2,
+        layout.top - padding,
 
-        textWidth + padding * 2,
+        layout.maxWidth + padding * 2,
 
-        fontSize + padding * 2
+        layout.totalHeight + padding * 2
 
     );
-
 
 }
 
@@ -1203,15 +1234,21 @@ function moveDrag(event){
 
 
 
+    const centerX =
+        mouse.x -
+        dragOffsetX;
+
+    const centerY =
+        mouse.y -
+        dragOffsetY;
+
     editorState.textX =
-        (mouse.x - rect.x)
+        (centerX - rect.x)
         /
         rect.width;
 
-
-
     editorState.textY =
-        (mouse.y - rect.y)
+        (centerY - rect.y)
         /
         rect.height;
 
@@ -1301,90 +1338,67 @@ function getMousePosition(event){
 
 
 
-function isTextClicked(
-    x,
-    y
-){
+// =======================================
+// 텍스트 클릭 여부 검사
+// =======================================
 
+function isTextClicked(mouseX, mouseY) {
 
-    if(!editorState.text){
+    const layout =
+        editorState.textLayout;
+
+    if (!layout) {
 
         return false;
 
     }
 
+    const padding = 10;
 
+    const lineHeight =
+        layout.totalHeight /
+        layout.lines.length;
 
-    const rect =
-        getImageRect(
-            canvas.width,
-            canvas.height
-        );
+    for (const line of layout.lines) {
 
+        const left =
+            line.x -
+            line.width / 2 -
+            padding;
 
+        const right =
+            line.x +
+            line.width / 2 +
+            padding;
 
-    const textX =
-        rect.x +
-        editorState.textX *
-        rect.width;
+        const top =
+            line.y -
+            lineHeight / 2 -
+            padding;
 
+        const bottom =
+            line.y +
+            lineHeight / 2 +
+            padding;
 
+        if (
 
-    const textY =
-        rect.y +
-        editorState.textY *
-        rect.height;
+            mouseX >= left &&
+            mouseX <= right &&
+            mouseY >= top &&
+            mouseY <= bottom
 
+        ) {
 
+            return true;
 
+        }
 
-    const fontSize =
-        editorState.fontSize *
-        (
-            rect.height /
-            canvas.height
-        );
+    }
 
-
-
-    ctx.font =
-        `${fontSize}px "Noto Sans KR", sans-serif`;
-
-
-
-    const width =
-        ctx.measureText(
-            editorState.text
-        ).width;
-
-
-
-
-    return (
-
-        x >
-        textX - width / 2
-
-        &&
-
-        x <
-        textX + width / 2
-
-        &&
-
-        y >
-        textY - fontSize / 2
-
-        &&
-
-        y <
-        textY + fontSize / 2
-
-    );
-
+    return false;
 
 }
-
 
 
 
@@ -1942,60 +1956,37 @@ function loadSelectedTemplate(){
 
 
 
-function applyTemplate(template){
+function applyTemplate(template) {
+
+    editorState.text = template.text;
+
+    editorState.textX = template.textX;
+
+    editorState.textY = template.textY;
+
+    editorState.fontSize = template.fontSize;
+
+    editorState.fontColor = template.fontColor;
+
+    editorState.ratio = template.ratio;
 
 
-    editorState.text =
-        template.text;
+    // UI 동기화
+    textInput.value = editorState.text;
+
+    fontSizeInput.value = editorState.fontSize;
+
+    fontSizeValue.textContent =
+        `${editorState.fontSize}px`;
+
+    fontColorInput.value = editorState.fontColor;
 
 
-
-    editorState.textX =
-        template.textX;
-
-
-
-    editorState.textY =
-        template.textY;
-
-
-
-    editorState.fontSize =
-        template.fontSize;
-
-
-
-    editorState.fontColor =
-        template.fontColor;
-
-
-
-    textInput.value =
-        template.text;
-
-
-
-    fontSizeInput.value =
-        template.fontSize;
-
-
-
-    fontColorInput.value =
-        template.fontColor;
-
-
-
-    setCanvasRatio(
-        template.ratio
-    );
-
-
+    setCanvasRatio(editorState.ratio);
 
     render();
 
-
 }
-
 
 
 
